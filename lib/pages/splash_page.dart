@@ -1,65 +1,174 @@
 import 'package:flutter/material.dart';
+import 'dart:math' as math;
 
 class SplashPage extends StatefulWidget {
   @override
   _SplashPageState createState() => _SplashPageState();
 }
 
-class _SplashPageState extends State<SplashPage> {
+class _SplashPageState extends State<SplashPage> with TickerProviderStateMixin {
+  late AnimationController _logoScaleController;
+  late AnimationController _textFadeController;
+  late AnimationController _dotController;
+  late Animation<double> _logoScale;
+  late Animation<double> _textFade;
+
   @override
   void initState() {
     super.initState();
-    // Auto-navigate after 3 seconds
-    Future.delayed(Duration(seconds: 3), () {
-      Navigator.pushReplacementNamed(context, '/welcome');
+    
+    // Logo scale animation
+    _logoScaleController = AnimationController(
+      duration: Duration(milliseconds: 1500),
+      vsync: this,
+    );
+    _logoScale = Tween<double>(begin: 0.3, end: 1.0).animate(
+      CurvedAnimation(parent: _logoScaleController, curve: Curves.elasticOut),
+    );
+    
+    // Text fade animation
+    _textFadeController = AnimationController(
+      duration: Duration(milliseconds: 1000),
+      vsync: this,
+    );
+    _textFade = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _textFadeController, curve: Curves.easeIn),
+    );
+    
+    // Dot animation
+    _dotController = AnimationController(
+      duration: Duration(milliseconds: 800),
+      vsync: this,
+    )..repeat();
+    
+    // Start animations sequence
+    _logoScaleController.forward().then((_) {
+      _textFadeController.forward();
     });
+    
+    // Auto-navigate after 2 seconds
+    Future.delayed(Duration(seconds: 2), () {
+      if (mounted) {
+        Navigator.pushReplacementNamed(
+          context,
+          '/welcome',
+          arguments: 'fade',
+        );
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _logoScaleController.dispose();
+    _textFadeController.dispose();
+    _dotController.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.purple[700],
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            // Logo
-            Container(
-              width: 150,
-              height: 150,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color(0xFF1a1a3e),
+              Color(0xFF16213e),
+              Color(0xFF0f3460),
+              Color(0xFF533483),
+            ],
+            stops: [0.0, 0.3, 0.6, 1.0],
+          ),
+        ),
+        child: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              // Animated Logo
+              ScaleTransition(
+                scale: _logoScale,
+                child: Container(
+                  width: 180,
+                  height: 180,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(40),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Color(0xFF533483).withOpacity(0.6),
+                        blurRadius: 30,
+                        spreadRadius: 8,
+                      ),
+                    ],
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(40),
+                    child: Image.asset(
+                      'pictures/logo.jpg',
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ),
               ),
-              child: Icon(
-                Icons.content_cut,
-                size: 80,
-                color: Colors.purple[700],
-              ),
-            ),
-            SizedBox(height: 30),
+              
+              SizedBox(height: 50),
 
-            // App Name
-            Text(
-              'Glow',
-              style: TextStyle(
-                fontSize: 48,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-                letterSpacing: 2,
+              // App Name with fade animation
+              FadeTransition(
+                opacity: _textFade,
+                child: Text(
+                  'Your Beauty Destination',
+                  style: TextStyle(
+                    fontSize: 18,
+                    color: Colors.white70,
+                    fontWeight: FontWeight.w300,
+                    letterSpacing: 1.5,
+                  ),
+                ),
               ),
-            ),
-            SizedBox(height: 10),
-            Text(
-              'Book Your Style',
-              style: TextStyle(
-                fontSize: 18,
-                color: Colors.white70,
+
+              SizedBox(height: 80),
+
+              // Loading indicator with animated dots
+              FadeTransition(
+                opacity: _textFade,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (int i = 0; i < 3; i++)
+                      AnimatedBuilder(
+                        animation: _dotController,
+                        builder: (context, child) {
+                          final delay = i * 0.2;
+                          final animated = (_dotController.value - delay).clamp(0.0, 1.0);
+                          final opacity = (math.sin(animated * math.pi) * 0.6 + 0.4).clamp(0.0, 1.0);
+                          
+                          return Opacity(
+                            opacity: opacity,
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 4),
+                              child: Container(
+                                width: 8,
+                                height: 8,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 }
+

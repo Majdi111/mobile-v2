@@ -39,7 +39,7 @@ class _BrowseServicesPageState extends State<BrowseServicesPage> {
           SliverAppBar(
             expandedHeight: 120,
             floating: false,
-            pinned: true,
+            pinned: false,
             elevation: 0,
             backgroundColor: Colors.transparent,
             flexibleSpace: Container(

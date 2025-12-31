@@ -164,7 +164,7 @@ class _AgendaPageState extends State<AgendaPage> {
           SliverAppBar(
             expandedHeight: 120,
             floating: false,
-            pinned: true,
+            pinned: false,
             backgroundColor: Colors.transparent,
             elevation: 0,
             flexibleSpace: FlexibleSpaceBar(
@@ -254,14 +254,20 @@ class _AgendaPageState extends State<AgendaPage> {
 
                   // Appointments List
                   _buildAppointmentsList(),
-                  const SizedBox(height: 30),
+                  const SizedBox(height: 24),
+
+                  // Add Booking Button
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: _buildModernFAB(),
+                  ),
+                  const SizedBox(height: 120),
                 ],
               ),
             ),
           ),
         ],
       ),
-      floatingActionButton: _buildModernFAB(),
     );
   }
 

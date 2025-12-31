@@ -46,47 +46,20 @@ class _UserTypePageState extends State<UserTypePage> with SingleTickerProviderSt
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
             colors: [
-              Colors.blue[50]!,
-              Colors.blue[100]!,
+              Color(0xFF1a1a3e),
+              Color(0xFF16213e),
+              Color(0xFF0f3460),
+              Color(0xFF533483),
             ],
+            stops: [0.0, 0.3, 0.6, 1.0],
           ),
         ),
         child: SafeArea(
           child: Column(
             children: [
-              // Back button
-              Align(
-                alignment: Alignment.topLeft,
-                child: Padding(
-                  padding: EdgeInsets.all(16),
-                  child: GestureDetector(
-                    onTap: () => Navigator.pop(context),
-                    child: Container(
-                      width: 45,
-                      height: 45,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.1),
-                            blurRadius: 10,
-                            spreadRadius: 2,
-                          ),
-                        ],
-                      ),
-                      child: Icon(
-                        Icons.arrow_back,
-                        color: Colors.blue[700],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-
               Expanded(
                 child: SingleChildScrollView(
                   child: Padding(
@@ -100,11 +73,11 @@ class _UserTypePageState extends State<UserTypePage> with SingleTickerProviderSt
                           children: [
                             // Title
                             Text(
-                              'Welcome!',
+                              'Welcome !',
                               style: TextStyle(
                                 fontSize: 40,
                                 fontWeight: FontWeight.w900,
-                                color: Colors.blue[800],
+                                color: Colors.white,
                                 letterSpacing: 1,
                               ),
                             ),
@@ -116,46 +89,56 @@ class _UserTypePageState extends State<UserTypePage> with SingleTickerProviderSt
                               'Choose your account type',
                               style: TextStyle(
                                 fontSize: 18,
-                                color: Colors.blue[600],
-                                fontWeight: FontWeight.w500,
-                                letterSpacing: 0.5,
+                                color: Colors.white70,
+                                fontWeight: FontWeight.w400,
+                                letterSpacing: 1,
                               ),
                             ),
 
                             SizedBox(height: 60),
 
-                            // Client Card
-                            _buildEnhancedUserTypeCard(
-                              icon: Icons.people_outline,
-                              title: "I'm a Client",
-                              description: 'Book appointments with\nbeauty professionals',
-                              color: Colors.blue,
-                              onTap: () {
-                                Navigator.pushNamed(
-                                  context,
-                                  '/sign-in',
-                                  arguments: {'userType': 'client'},
-                                );
-                              },
-                              delay: 100,
-                            ),
+                            // Cards Container with max width
+                            Center(
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(maxWidth: 400),
+                                child: Column(
+                                  children: [
+                                    // Client Card
+                                    _buildEnhancedUserTypeCard(
+                                      icon: Icons.people_outline,
+                                      title: "I'm a Client",
+                                      description: 'Book appointments with\nbeauty professionals',
+                                      color: Colors.blue,
+                                      onTap: () {
+                                        Navigator.pushNamed(
+                                          context,
+                                          '/sign-in',
+                                          arguments: {'userType': 'client'},
+                                        );
+                                      },
+                                      delay: 100,
+                                    ),
 
-                            SizedBox(height: 25),
+                                    SizedBox(height: 25),
 
-                            // Provider Card
-                            _buildEnhancedUserTypeCard(
-                              icon: Icons.business_center,
-                              title: "I'm a Provider",
-                              description: 'Manage your salon and\nappointments',
-                              color: Colors.blue,
-                              onTap: () {
-                                Navigator.pushNamed(
-                                  context,
-                                  '/sign-in',
-                                  arguments: {'userType': 'provider'},
-                                );
-                              },
-                              delay: 200,
+                                    // Provider Card
+                                    _buildEnhancedUserTypeCard(
+                                      icon: Icons.business_center,
+                                      title: "I'm a Provider",
+                                      description: 'Manage your salon and\nappointments',
+                                      color: Colors.blue,
+                                      onTap: () {
+                                        Navigator.pushNamed(
+                                          context,
+                                          '/sign-in',
+                                          arguments: {'userType': 'provider'},
+                                        );
+                                      },
+                                      delay: 200,
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ),
                           ],
                         ),
@@ -179,9 +162,77 @@ class _UserTypePageState extends State<UserTypePage> with SingleTickerProviderSt
     required VoidCallback onTap,
     required int delay,
   }) {
+    return _HoverableCard(
+      icon: icon,
+      title: title,
+      description: description,
+      onTap: onTap,
+      delay: delay,
+    );
+  }
+}
+
+class _HoverableCard extends StatefulWidget {
+  final IconData icon;
+  final String title;
+  final String description;
+  final VoidCallback onTap;
+  final int delay;
+
+  const _HoverableCard({
+    required this.icon,
+    required this.title,
+    required this.description,
+    required this.onTap,
+    required this.delay,
+  });
+
+  @override
+  State<_HoverableCard> createState() => _HoverableCardState();
+}
+
+class _HoverableCardState extends State<_HoverableCard>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _hoverController;
+  late Animation<double> _scaleAnimation;
+  late Animation<double> _elevationAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _hoverController = AnimationController(
+      duration: Duration(milliseconds: 300),
+      vsync: this,
+    );
+
+    _scaleAnimation = Tween<double>(begin: 1.0, end: 1.05).animate(
+      CurvedAnimation(parent: _hoverController, curve: Curves.easeInOut),
+    );
+
+    _elevationAnimation = Tween<double>(begin: 0, end: 15).animate(
+      CurvedAnimation(parent: _hoverController, curve: Curves.easeInOut),
+    );
+  }
+
+  @override
+  void dispose() {
+    _hoverController.dispose();
+    super.dispose();
+  }
+
+  void _onHoverEnter() {
+    _hoverController.forward();
+  }
+
+  void _onHoverExit() {
+    _hoverController.reverse();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
-      duration: Duration(milliseconds: 800 + delay),
+      duration: Duration(milliseconds: 800 + widget.delay),
       curve: Curves.easeOut,
       builder: (context, value, child) {
         return Transform.scale(
@@ -192,35 +243,40 @@ class _UserTypePageState extends State<UserTypePage> with SingleTickerProviderSt
           ),
         );
       },
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(25),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.2),
-                blurRadius: 15,
-                spreadRadius: 3,
-              ),
-            ],
-          ),
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(25),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Colors.blue[600]!,
-                  Colors.blue[800]!,
+      child: MouseRegion(
+        onEnter: (_) => _onHoverEnter(),
+        onExit: (_) => _onHoverExit(),
+        child: GestureDetector(
+          onTap: widget.onTap,
+          child: ScaleTransition(
+            scale: _scaleAnimation,
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(25),
+                boxShadow: [
+                  BoxShadow(
+                    color: Color(0xFF533483).withOpacity(0.4),
+                    blurRadius: 20 + _elevationAnimation.value,
+                    spreadRadius: 5,
+                  ),
                 ],
               ),
-            ),
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 25, vertical: 30),
-              child: Row(
-                children: [
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(25),
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Color(0xFF0f3460),
+                      Color(0xFF533483),
+                    ],
+                  ),
+                ),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 25, vertical: 30),
+                  child: Row(
+                    children: [
                   // Icon container
                   Container(
                     width: 70,
@@ -230,7 +286,7 @@ class _UserTypePageState extends State<UserTypePage> with SingleTickerProviderSt
                       color: Colors.white.withOpacity(0.2),
                     ),
                     child: Icon(
-                      icon,
+                      widget.icon,
                       color: Colors.white,
                       size: 36,
                     ),
@@ -245,22 +301,23 @@ class _UserTypePageState extends State<UserTypePage> with SingleTickerProviderSt
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          title,
+                          widget.title,
                           style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w700,
+                            fontSize: 22,
+                            fontWeight: FontWeight.w800,
                             color: Colors.white,
-                            letterSpacing: 0.5,
+                            letterSpacing: 0.8,
                           ),
                         ),
                         SizedBox(height: 8),
                         Text(
-                          description,
+                          widget.description,
                           style: TextStyle(
-                            fontSize: 14,
-                            color: Colors.white70,
+                            fontSize: 15,
+                            color: Colors.white.withOpacity(0.87),
                             fontWeight: FontWeight.w400,
-                            height: 1.4,
+                            height: 1.5,
+                            letterSpacing: 0.3,
                           ),
                         ),
                       ],
@@ -283,7 +340,9 @@ class _UserTypePageState extends State<UserTypePage> with SingleTickerProviderSt
                       size: 20,
                     ),
                   ),
-                ],
+                    ],
+                  ),
+                ),
               ),
             ),
           ),

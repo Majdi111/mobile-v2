@@ -10,7 +10,7 @@ class SignUpPage extends StatefulWidget {
   _SignUpPageState createState() => _SignUpPageState();
 }
 
-class _SignUpPageState extends State<SignUpPage> with SingleTickerProviderStateMixin {
+class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
   final _formKey = GlobalKey<FormState>();
   final AuthController _authController = AuthController();
 
@@ -35,6 +35,11 @@ class _SignUpPageState extends State<SignUpPage> with SingleTickerProviderStateM
   bool _obscureConfirmPassword = true;
 
   late AnimationController _animationController;
+  late AnimationController _fullNameFocusController;
+  late AnimationController _emailFocusController;
+  late AnimationController _phoneFocusController;
+  late AnimationController _passwordFocusController;
+  late AnimationController _confirmPasswordFocusController;
   late Animation<double> _fadeAnimation;
   late Animation<Offset> _slideAnimation;
 
@@ -42,7 +47,32 @@ class _SignUpPageState extends State<SignUpPage> with SingleTickerProviderStateM
   void initState() {
     super.initState();
     _animationController = AnimationController(
-      duration: Duration(milliseconds: 1000),
+      duration: Duration(milliseconds: 1200),
+      vsync: this,
+    );
+
+    _fullNameFocusController = AnimationController(
+      duration: Duration(milliseconds: 300),
+      vsync: this,
+    );
+
+    _emailFocusController = AnimationController(
+      duration: Duration(milliseconds: 300),
+      vsync: this,
+    );
+
+    _phoneFocusController = AnimationController(
+      duration: Duration(milliseconds: 300),
+      vsync: this,
+    );
+
+    _passwordFocusController = AnimationController(
+      duration: Duration(milliseconds: 300),
+      vsync: this,
+    );
+
+    _confirmPasswordFocusController = AnimationController(
+      duration: Duration(milliseconds: 300),
       vsync: this,
     );
 
@@ -63,6 +93,11 @@ class _SignUpPageState extends State<SignUpPage> with SingleTickerProviderStateM
   @override
   void dispose() {
     _animationController.dispose();
+    _fullNameFocusController.dispose();
+    _emailFocusController.dispose();
+    _phoneFocusController.dispose();
+    _passwordFocusController.dispose();
+    _confirmPasswordFocusController.dispose();
     emailController.dispose();
     passwordController.dispose();
     confirmPasswordController.dispose();
@@ -88,10 +123,94 @@ class _SignUpPageState extends State<SignUpPage> with SingleTickerProviderStateM
       initialDate: DateTime(2000),
       firstDate: DateTime(1950),
       lastDate: DateTime.now(),
+      builder: (context, child) {
+        return Theme(
+          data: ThemeData(
+            colorScheme: ColorScheme.dark(
+              primary: Color(0xFF0f3460),
+              surface: Color(0xFF1a1a3e),
+              onSurface: Colors.white,
+            ),
+            dialogBackgroundColor: Color(0xFF16213e),
+            useMaterial3: true,
+            textButtonTheme: TextButtonThemeData(
+              style: TextButton.styleFrom(
+                foregroundColor: Colors.white,
+                overlayColor: Colors.white.withOpacity(0.2),
+              ),
+            ),
+          ),
+          child: child!,
+        );
+      },
     );
     if (picked != null) {
       setState(() => selectedDateOfBirth = picked);
     }
+  }
+
+  void _showGenderModal(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => Dialog(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              decoration: BoxDecoration(
+                color: Color(0xFF16213e),
+                borderRadius: BorderRadius.circular(15),
+                border: Border.all(
+                  color: Colors.white.withOpacity(0.3),
+                  width: 1.5,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.4),
+                    blurRadius: 20,
+                    spreadRadius: 5,
+                  ),
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Male Option
+                  _GenderOption(
+                    icon: Icons.male,
+                    iconColor: Colors.blue[300]!,
+                    label: 'Male',
+                    isSelected: selectedGender == 'male',
+                    onTap: () {
+                      setState(() => selectedGender = 'male');
+                      Navigator.pop(context);
+                    },
+                  ),
+                  Divider(
+                    color: Colors.white.withOpacity(0.1),
+                    height: 1,
+                    thickness: 1,
+                  ),
+                  // Female Option
+                  _GenderOption(
+                    icon: Icons.female,
+                    iconColor: Colors.pink[300]!,
+                    label: 'Female',
+                    isSelected: selectedGender == 'female',
+                    onTap: () {
+                      setState(() => selectedGender = 'female');
+                      Navigator.pop(context);
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Future<void> _getShopLocation() async {
@@ -190,13 +309,47 @@ class _SignUpPageState extends State<SignUpPage> with SingleTickerProviderStateM
     setState(() => isLoading = false);
 
     if (result['success']) {
-
-      // Navigate based on userType
-      if (result['userType'] == 'client') {
-        Navigator.pushReplacementNamed(context, '/client-dashboard');
-      } else {
-        Navigator.pushReplacementNamed(context, '/provider-dashboard');
-      }
+      // Show success dialog
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => AlertDialog(
+          backgroundColor: Color(0xFF16213e),
+          title: Row(
+            children: [
+              Icon(Icons.check_circle, color: Colors.green[300], size: 28),
+              SizedBox(width: 12),
+              Text(
+                'Success!',
+                style: TextStyle(color: Colors.white),
+              ),
+            ],
+          ),
+          content: Text(
+            'Account created successfully!',
+            style: TextStyle(color: Colors.white70),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context);
+                Navigator.pushReplacementNamed(
+                  context,
+                  '/sign-in',
+                  arguments: {'userType': userType},
+                );
+              },
+              child: Text(
+                'Continue',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
     } else {
       setState(() => errorMessage = result['error']);
 
@@ -204,12 +357,26 @@ class _SignUpPageState extends State<SignUpPage> with SingleTickerProviderStateM
       showDialog(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('Sign Up Failed'),
-          content: Text(result['error'] ?? 'Unknown error occurred'),
+          backgroundColor: Color(0xFF16213e),
+          title: Row(
+            children: [
+              Icon(Icons.error_outline, color: Colors.red[300], size: 28),
+              SizedBox(width: 12),
+              Text(
+                'Sign Up Failed',
+                style: TextStyle(color: Colors.white),
+              ),
+            ],
+          ),
+          content: Text(result['error'] ?? 'Unknown error occurred',
+              style: TextStyle(color: Colors.white70)),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('OK'),
+              child: Text(
+                'OK',
+                style: TextStyle(color: Color(0xFF0f3460)),
+              ),
             ),
           ],
         ),
@@ -219,13 +386,6 @@ class _SignUpPageState extends State<SignUpPage> with SingleTickerProviderStateM
 
   @override
   Widget build(BuildContext context) {
-    // UI based on userType
-    bool isClient = userType == 'client';
-    Color themeColor1 = isClient ? Colors.blue[700]! : Colors.green[700]!;
-    Color themeColor2 = isClient ? Colors.blue[900]! : Colors.green[900]!;
-    String title = isClient ? 'Client Sign Up' : 'Provider Sign Up';
-    IconData icon = isClient ? Icons.person : Icons.business_center;
-
     return Scaffold(
       body: Container(
         decoration: BoxDecoration(
@@ -233,9 +393,12 @@ class _SignUpPageState extends State<SignUpPage> with SingleTickerProviderStateM
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              themeColor1,
-              themeColor2,
+              Color(0xFF1a1a3e),
+              Color(0xFF16213e),
+              Color(0xFF0f3460),
+              Color(0xFF533483),
             ],
+            stops: [0.0, 0.3, 0.6, 1.0],
           ),
         ),
         child: FadeTransition(
@@ -256,20 +419,8 @@ class _SignUpPageState extends State<SignUpPage> with SingleTickerProviderStateM
                     // Back button
                     Align(
                       alignment: Alignment.topLeft,
-                      child: GestureDetector(
-                        onTap: () => Navigator.pop(context),
-                        child: Container(
-                          width: 45,
-                          height: 45,
-                          decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.2),
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.arrow_back,
-                            color: Colors.white,
-                          ),
-                        ),
+                      child: _HoverBackButton(
+                        onPressed: () => Navigator.pop(context),
                       ),
                     ),
 
@@ -289,7 +440,7 @@ class _SignUpPageState extends State<SignUpPage> with SingleTickerProviderStateM
                           ),
                         ),
                         child: Icon(
-                          icon,
+                          userType == 'client' ? Icons.person : Icons.business_center,
                           size: 40,
                           color: Colors.white,
                         ),
@@ -314,7 +465,7 @@ class _SignUpPageState extends State<SignUpPage> with SingleTickerProviderStateM
 
                     // Subtitle
                     Text(
-                      title,
+                      userType == 'client' ? 'Client Sign Up' : 'Provider Sign Up',
                       style: TextStyle(
                         fontSize: 14,
                         color: Colors.white70,
@@ -354,213 +505,344 @@ class _SignUpPageState extends State<SignUpPage> with SingleTickerProviderStateM
                         key: _formKey,
                         child: Column(
                           children: [
-                            // Full Name Field
-                            TextFormField(
-                              controller: fullNameController,
-                              decoration: InputDecoration(
-                                hintText: 'Full Name',
-                                hintStyle: TextStyle(color: Colors.white60),
-                                filled: true,
-                                fillColor: Colors.white.withOpacity(0.15),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(15),
-                                  borderSide: BorderSide(
-                                    color: Colors.white.withOpacity(0.3),
+                            // Full Name Field with Hover Animation
+                            MouseRegion(
+                              onEnter: (_) => _fullNameFocusController.forward(),
+                              onExit: (_) => _fullNameFocusController.reverse(),
+                              child: ScaleTransition(
+                                scale: Tween<double>(begin: 1.0, end: 1.02)
+                                    .animate(
+                                  CurvedAnimation(
+                                    parent: _fullNameFocusController,
+                                    curve: Curves.easeOut,
                                   ),
                                 ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(15),
-                                  borderSide: BorderSide(
-                                    color: Colors.white.withOpacity(0.2),
-                                  ),
+                                child: AnimatedBuilder(
+                                  animation: _fullNameFocusController,
+                                  builder: (context, child) {
+                                    return Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(15),
+                                        boxShadow: _fullNameFocusController.value > 0.5
+                                            ? [
+                                                BoxShadow(
+                                                  color: Colors.black.withOpacity(0.25),
+                                                  blurRadius: 12,
+                                                  spreadRadius: 2,
+                                                )
+                                              ]
+                                            : [],
+                                      ),
+                                      child: TextFormField(
+                                        controller: fullNameController,
+                                        decoration: InputDecoration(
+                                          hintText: 'Full Name',
+                                          hintStyle: TextStyle(color: Colors.white60),
+                                          filled: true,
+                                          fillColor: Colors.white.withOpacity(0.15),
+                                          border: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(15),
+                                            borderSide: BorderSide(
+                                              color: Colors.white.withOpacity(0.3),
+                                            ),
+                                          ),
+                                          enabledBorder: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(15),
+                                            borderSide: BorderSide(
+                                              color: Colors.white.withOpacity(0.2),
+                                            ),
+                                          ),
+                                          focusedBorder: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(15),
+                                            borderSide: BorderSide(
+                                              color: Colors.white,
+                                              width: 2,
+                                            ),
+                                          ),
+                                          prefixIcon: Icon(
+                                            Icons.person,
+                                            color: Colors.white70,
+                                          ),
+                                        ),
+                                        style: const TextStyle(color: Colors.white),
+                                        validator: (value) =>
+                                            value?.isEmpty ?? true ? 'Please enter your name' : null,
+                                      ),
+                                    );
+                                  },
                                 ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(15),
-                                  borderSide: BorderSide(
-                                    color: Colors.white,
-                                    width: 2,
-                                  ),
-                                ),
-                              prefixIcon: Icon(
-                                Icons.person,
-                                color: Colors.white70,
                               ),
                             ),
-                            style: const TextStyle(color: Colors.white),
-                            validator: (value) =>
-                                value?.isEmpty ?? true ? 'Please enter your name' : null,
-                          ),
-                          const SizedBox(height: 15),
+                            const SizedBox(height: 15),
 
-                          // Email Field
-                          TextFormField(
-                            controller: emailController,
-                            decoration: InputDecoration(
-                              hintText: 'Email Address',
-                              hintStyle: TextStyle(color: Colors.white60),
-                              filled: true,
-                              fillColor: Colors.white.withOpacity(0.15),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(15),
-                                borderSide: BorderSide(
-                                  color: Colors.white.withOpacity(0.3),
+                            // Email Field with Hover Animation
+                            MouseRegion(
+                              onEnter: (_) => _emailFocusController.forward(),
+                              onExit: (_) => _emailFocusController.reverse(),
+                              child: ScaleTransition(
+                                scale: Tween<double>(begin: 1.0, end: 1.02)
+                                    .animate(
+                                  CurvedAnimation(
+                                    parent: _emailFocusController,
+                                    curve: Curves.easeOut,
+                                  ),
                                 ),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(15),
-                                borderSide: BorderSide(
-                                  color: Colors.white.withOpacity(0.2),
+                                child: AnimatedBuilder(
+                                  animation: _emailFocusController,
+                                  builder: (context, child) {
+                                    return Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(15),
+                                        boxShadow: _emailFocusController.value > 0.5
+                                            ? [
+                                                BoxShadow(
+                                                  color: Colors.black.withOpacity(0.25),
+                                                  blurRadius: 12,
+                                                  spreadRadius: 2,
+                                                )
+                                              ]
+                                            : [],
+                                      ),
+                                      child: TextFormField(
+                                        controller: emailController,
+                                        decoration: InputDecoration(
+                                          hintText: 'Email Address',
+                                          hintStyle: TextStyle(color: Colors.white60),
+                                          filled: true,
+                                          fillColor: Colors.white.withOpacity(0.15),
+                                          border: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(15),
+                                            borderSide: BorderSide(
+                                              color: Colors.white.withOpacity(0.3),
+                                            ),
+                                          ),
+                                          enabledBorder: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(15),
+                                            borderSide: BorderSide(
+                                              color: Colors.white.withOpacity(0.2),
+                                            ),
+                                          ),
+                                          focusedBorder: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(15),
+                                            borderSide: BorderSide(
+                                              color: Colors.white,
+                                              width: 2,
+                                            ),
+                                          ),
+                                          prefixIcon: Icon(
+                                            Icons.email,
+                                            color: Colors.white70,
+                                          ),
+                                        ),
+                                        style: const TextStyle(color: Colors.white),
+                                        keyboardType: TextInputType.emailAddress,
+                                        validator: (value) =>
+                                            value?.isEmpty ?? true ? 'Please enter your email' : null,
+                                      ),
+                                    );
+                                  },
                                 ),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(15),
-                                borderSide: BorderSide(
-                                  color: Colors.white,
-                                  width: 2,
-                                ),
-                              ),
-                              prefixIcon: Icon(
-                                Icons.email,
-                                color: Colors.white70,
                               ),
                             ),
-                            style: const TextStyle(color: Colors.white),
-                            keyboardType: TextInputType.emailAddress,
-                            validator: (value) =>
-                                value?.isEmpty ?? true ? 'Please enter your email' : null,
-                          ),
-                          const SizedBox(height: 15),
+                            const SizedBox(height: 15),
 
-                          // Phone Field
-                          TextFormField(
-                            controller: phoneController,
-                            decoration: InputDecoration(
-                              hintText: 'Phone Number',
-                              hintStyle: TextStyle(color: Colors.white60),
-                              filled: true,
-                              fillColor: Colors.white.withOpacity(0.15),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(15),
-                                borderSide: BorderSide(
-                                  color: Colors.white.withOpacity(0.3),
+                            // Phone Field with Hover Animation
+                            MouseRegion(
+                              onEnter: (_) => _phoneFocusController.forward(),
+                              onExit: (_) => _phoneFocusController.reverse(),
+                              child: ScaleTransition(
+                                scale: Tween<double>(begin: 1.0, end: 1.02)
+                                    .animate(
+                                  CurvedAnimation(
+                                    parent: _phoneFocusController,
+                                    curve: Curves.easeOut,
+                                  ),
                                 ),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(15),
-                                borderSide: BorderSide(
-                                  color: Colors.white.withOpacity(0.2),
+                                child: AnimatedBuilder(
+                                  animation: _phoneFocusController,
+                                  builder: (context, child) {
+                                    return Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(15),
+                                        boxShadow: _phoneFocusController.value > 0.5
+                                            ? [
+                                                BoxShadow(
+                                                  color: Colors.black.withOpacity(0.25),
+                                                  blurRadius: 12,
+                                                  spreadRadius: 2,
+                                                )
+                                              ]
+                                            : [],
+                                      ),
+                                      child: TextFormField(
+                                        controller: phoneController,
+                                        decoration: InputDecoration(
+                                          hintText: 'Phone Number',
+                                          hintStyle: TextStyle(color: Colors.white60),
+                                          filled: true,
+                                          fillColor: Colors.white.withOpacity(0.15),
+                                          border: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(15),
+                                            borderSide: BorderSide(
+                                              color: Colors.white.withOpacity(0.3),
+                                            ),
+                                          ),
+                                          enabledBorder: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(15),
+                                            borderSide: BorderSide(
+                                              color: Colors.white.withOpacity(0.2),
+                                            ),
+                                          ),
+                                          focusedBorder: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(15),
+                                            borderSide: BorderSide(
+                                              color: Colors.white,
+                                              width: 2,
+                                            ),
+                                          ),
+                                          prefixIcon: Icon(
+                                            Icons.phone,
+                                            color: Colors.white70,
+                                          ),
+                                        ),
+                                        style: const TextStyle(color: Colors.white),
+                                        keyboardType: TextInputType.phone,
+                                        validator: (value) =>
+                                            value?.isEmpty ?? true ? 'Please enter your phone' : null,
+                                      ),
+                                    );
+                                  },
                                 ),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(15),
-                                borderSide: BorderSide(
-                                  color: Colors.white,
-                                  width: 2,
-                                ),
-                              ),
-                              prefixIcon: Icon(
-                                Icons.phone,
-                                color: Colors.white70,
                               ),
                             ),
-                            style: const TextStyle(color: Colors.white),
-                            keyboardType: TextInputType.phone,
-                            validator: (value) =>
-                                value?.isEmpty ?? true ? 'Please enter your phone' : null,
-                          ),
                           const SizedBox(height: 15),
 
                           // Gender & Date of Birth Row
                           Row(
                             children: [
-                              // Gender Dropdown
+                              // Gender Dropdown - Custom with Rounded Modal
                               Expanded(
-                                child: DropdownButtonFormField<String>(
-                                  initialValue: selectedGender,
-                                  decoration: InputDecoration(
-                                    labelText: 'Gender',
-                                    labelStyle: TextStyle(color: Colors.white70),
-                                    filled: true,
-                                    fillColor: Colors.white.withOpacity(0.15),
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(15),
-                                      borderSide: BorderSide(
-                                        color: Colors.white.withOpacity(0.3),
+                                child: MouseRegion(
+                                  cursor: SystemMouseCursors.click,
+                                  child: GestureDetector(
+                                    onTap: () => _showGenderModal(context),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 16,
+                                        vertical: 14,
                                       ),
-                                    ),
-                                    enabledBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(15),
-                                      borderSide: BorderSide(
-                                        color: Colors.white.withOpacity(0.2),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white.withOpacity(0.08),
+                                        border: Border.all(
+                                          color: Colors.white.withOpacity(0.2),
+                                          width: 1.5,
+                                        ),
+                                        borderRadius: BorderRadius.circular(25),
                                       ),
-                                    ),
-                                    focusedBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(15),
-                                      borderSide: BorderSide(
-                                        color: Colors.white,
-                                        width: 2,
+                                      child: Row(
+                                        children: [
+                                          Icon(
+                                            selectedGender == 'male' ? Icons.male : Icons.female,
+                                            color: selectedGender == 'male' ? Colors.blue[300] : Colors.pink[300],
+                                          ),
+                                          const SizedBox(width: 10),
+                                          Expanded(
+                                            child: Text(
+                                              selectedGender == 'male' ? 'Male' : 'Female',
+                                              style: TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 15,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ),
+                                          Icon(
+                                            Icons.arrow_drop_down_rounded,
+                                            color: Colors.white.withOpacity(0.7),
+                                          ),
+                                        ],
                                       ),
-                                    ),
-                                    prefixIcon: Icon(
-                                      Icons.wc,
-                                      color: Colors.white70,
                                     ),
                                   ),
-                                  dropdownColor: themeColor2,
-                                  style: const TextStyle(color: Colors.white),
-                                  items: const [
-                                    DropdownMenuItem(
-                                      value: 'male',
-                                      child: Text('Male', style: TextStyle(color: Colors.white)),
-                                    ),
-                                    DropdownMenuItem(
-                                      value: 'female',
-                                      child: Text('Female', style: TextStyle(color: Colors.white)),
-                                    ),
-                                    DropdownMenuItem(
-                                      value: 'other',
-                                      child: Text('Other', style: TextStyle(color: Colors.white)),
-                                    ),
-                                  ],
-                                  onChanged: (value) =>
-                                      setState(() => selectedGender = value!),
                                 ),
                               ),
                               const SizedBox(width: 12),
                               // Date of Birth
                               Expanded(
-                                child: InkWell(
-                                  onTap: _selectDateOfBirth,
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 12,
-                                      vertical: 16,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white.withOpacity(0.15),
-                                      border: Border.all(
-                                        color: Colors.white.withOpacity(0.2),
+                                child: MouseRegion(
+                                  cursor: SystemMouseCursors.click,
+                                  onEnter: (_) {},
+                                  child: InkWell(
+                                    onTap: _selectDateOfBirth,
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 16,
+                                        vertical: 14,
                                       ),
-                                      borderRadius: BorderRadius.circular(15),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        Icon(Icons.calendar_today,
-                                            color: Colors.white70),
-                                        const SizedBox(width: 10),
-                                        Expanded(
-                                          child: Text(
-                                            selectedDateOfBirth != null
-                                                ? '${selectedDateOfBirth!.day}/${selectedDateOfBirth!.month}/${selectedDateOfBirth!.year}'
-                                                : 'DOB',
-                                            style: TextStyle(
-                                              color: selectedDateOfBirth != null
-                                                  ? Colors.white
-                                                  : Colors.white60,
+                                      decoration: BoxDecoration(
+                                        color: Colors.white.withOpacity(0.08),
+                                        border: Border.all(
+                                          color: Colors.white.withOpacity(0.2),
+                                          width: 1.5,
+                                        ),
+                                        borderRadius: BorderRadius.circular(15),
+                                        boxShadow: selectedDateOfBirth != null
+                                            ? [
+                                                BoxShadow(
+                                                  color: Colors.white.withOpacity(0.1),
+                                                  blurRadius: 8,
+                                                  spreadRadius: 1,
+                                                )
+                                              ]
+                                            : [],
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Icon(
+                                            Icons.calendar_today_rounded,
+                                            color: Colors.white.withOpacity(0.7),
+                                            size: 20,
+                                          ),
+                                          const SizedBox(width: 10),
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: [
+                                                Text(
+                                                  'DOB',
+                                                  style: TextStyle(
+                                                    color: Colors.white70,
+                                                    fontSize: 12,
+                                                    fontWeight: FontWeight.w500,
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 2),
+                                                Text(
+                                                  selectedDateOfBirth != null
+                                                      ? '${selectedDateOfBirth!.day.toString().padLeft(2, '0')}/${selectedDateOfBirth!.month.toString().padLeft(2, '0')}/${selectedDateOfBirth!.year}'
+                                                      : 'Select date',
+                                                  style: TextStyle(
+                                                    color: selectedDateOfBirth !=
+                                                            null
+                                                        ? Colors.white
+                                                        : Colors.white60,
+                                                    fontSize: 15,
+                                                    fontWeight: FontWeight.w500,
+                                                  ),
+                                                ),
+                                              ],
                                             ),
                                           ),
-                                        ),
-                                      ],
+                                          Icon(
+                                            Icons.arrow_forward_ios_rounded,
+                                            color: Colors.white.withOpacity(0.5),
+                                            size: 16,
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -606,14 +888,20 @@ class _SignUpPageState extends State<SignUpPage> with SingleTickerProviderStateM
                                         color: Colors.white70,
                                       ),
                                     ),
-                                    dropdownColor: themeColor2,
+                                    dropdownColor: Color(0xFF0f3460),
                                     style: const TextStyle(color: Colors.white),
                                     items: List.generate(24, (index) => index)
                                         .map((hour) => DropdownMenuItem(
                                               value: hour,
-                                              child: Text(
-                                                '${hour.toString().padLeft(2, '0')}:00',
-                                                style: const TextStyle(color: Colors.white),
+                                              child: Container(
+                                                decoration: BoxDecoration(
+                                                  borderRadius: BorderRadius.circular(8),
+                                                ),
+                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                child: Text(
+                                                  '${hour.toString().padLeft(2, '0')}:00',
+                                                  style: const TextStyle(color: Colors.white),
+                                                ),
                                               ),
                                             ))
                                         .toList(),
@@ -660,14 +948,20 @@ class _SignUpPageState extends State<SignUpPage> with SingleTickerProviderStateM
                                         color: Colors.white70,
                                       ),
                                     ),
-                                    dropdownColor: themeColor2,
+                                    dropdownColor: Color(0xFF0f3460),
                                     style: const TextStyle(color: Colors.white),
                                     items: List.generate(24, (index) => index)
                                         .map((hour) => DropdownMenuItem(
                                               value: hour,
-                                              child: Text(
-                                                '${hour.toString().padLeft(2, '0')}:00',
-                                                style: const TextStyle(color: Colors.white),
+                                              child: Container(
+                                                decoration: BoxDecoration(
+                                                  borderRadius: BorderRadius.circular(8),
+                                                ),
+                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                child: Text(
+                                                  '${hour.toString().padLeft(2, '0')}:00',
+                                                  style: const TextStyle(color: Colors.white),
+                                                ),
                                               ),
                                             ))
                                         .toList(),
@@ -691,110 +985,174 @@ class _SignUpPageState extends State<SignUpPage> with SingleTickerProviderStateM
                             const SizedBox(height: 15),
                           ],
 
-                          // Password Field
-                          TextFormField(
-                            controller: passwordController,
-                            decoration: InputDecoration(
-                              hintText: 'Password',
-                              hintStyle: TextStyle(color: Colors.white60),
-                              filled: true,
-                              fillColor: Colors.white.withOpacity(0.15),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(15),
-                                borderSide: BorderSide(
-                                  color: Colors.white.withOpacity(0.3),
+                          // Password Field with Hover Animation
+                          MouseRegion(
+                            onEnter: (_) => _passwordFocusController.forward(),
+                            onExit: (_) => _passwordFocusController.reverse(),
+                            child: ScaleTransition(
+                              scale: Tween<double>(begin: 1.0, end: 1.02)
+                                  .animate(
+                                CurvedAnimation(
+                                  parent: _passwordFocusController,
+                                  curve: Curves.easeOut,
                                 ),
                               ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(15),
-                                borderSide: BorderSide(
-                                  color: Colors.white.withOpacity(0.2),
-                                ),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(15),
-                                borderSide: BorderSide(
-                                  color: Colors.white,
-                                  width: 2,
-                                ),
-                              ),
-                              prefixIcon: Icon(
-                                Icons.lock,
-                                color: Colors.white70,
-                              ),
-                              suffixIcon: GestureDetector(
-                                onTap: () {
-                                  setState(() {
-                                    _obscurePassword = !_obscurePassword;
-                                  });
+                              child: AnimatedBuilder(
+                                animation: _passwordFocusController,
+                                builder: (context, child) {
+                                  return Container(
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(15),
+                                      boxShadow: _passwordFocusController.value > 0.5
+                                          ? [
+                                              BoxShadow(
+                                                color: Colors.black.withOpacity(0.25),
+                                                blurRadius: 12,
+                                                spreadRadius: 2,
+                                              )
+                                            ]
+                                          : [],
+                                    ),
+                                    child: TextFormField(
+                                      controller: passwordController,
+                                      decoration: InputDecoration(
+                                        hintText: 'Password',
+                                        hintStyle: TextStyle(color: Colors.white60),
+                                        filled: true,
+                                        fillColor: Colors.white.withOpacity(0.15),
+                                        border: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(15),
+                                          borderSide: BorderSide(
+                                            color: Colors.white.withOpacity(0.3),
+                                          ),
+                                        ),
+                                        enabledBorder: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(15),
+                                          borderSide: BorderSide(
+                                            color: Colors.white.withOpacity(0.2),
+                                          ),
+                                        ),
+                                        focusedBorder: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(15),
+                                          borderSide: BorderSide(
+                                            color: Colors.white,
+                                            width: 2,
+                                          ),
+                                        ),
+                                        prefixIcon: Icon(
+                                          Icons.lock,
+                                          color: Colors.white70,
+                                        ),
+                                        suffixIcon: GestureDetector(
+                                          onTap: () {
+                                            setState(() {
+                                              _obscurePassword = !_obscurePassword;
+                                            });
+                                          },
+                                          child: Icon(
+                                            _obscurePassword
+                                                ? Icons.visibility_off
+                                                : Icons.visibility,
+                                            color: Colors.white70,
+                                          ),
+                                        ),
+                                      ),
+                                      style: const TextStyle(color: Colors.white),
+                                      obscureText: _obscurePassword,
+                                      validator: (value) => (value?.length ?? 0) < 6
+                                          ? 'Password must be at least 6 characters'
+                                          : null,
+                                    ),
+                                  );
                                 },
-                                child: Icon(
-                                  _obscurePassword
-                                      ? Icons.visibility_off
-                                      : Icons.visibility,
-                                  color: Colors.white70,
-                                ),
                               ),
                             ),
-                            style: const TextStyle(color: Colors.white),
-                            obscureText: _obscurePassword,
-                            validator: (value) => (value?.length ?? 0) < 6
-                                ? 'Password must be at least 6 characters'
-                                : null,
                           ),
                           const SizedBox(height: 15),
 
-                          // Confirm Password Field
-                          TextFormField(
-                            controller: confirmPasswordController,
-                            decoration: InputDecoration(
-                              hintText: 'Confirm Password',
-                              hintStyle: TextStyle(color: Colors.white60),
-                              filled: true,
-                              fillColor: Colors.white.withOpacity(0.15),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(15),
-                                borderSide: BorderSide(
-                                  color: Colors.white.withOpacity(0.3),
+                          // Confirm Password Field with Hover Animation
+                          MouseRegion(
+                            onEnter: (_) => _confirmPasswordFocusController.forward(),
+                            onExit: (_) => _confirmPasswordFocusController.reverse(),
+                            child: ScaleTransition(
+                              scale: Tween<double>(begin: 1.0, end: 1.02)
+                                  .animate(
+                                CurvedAnimation(
+                                  parent: _confirmPasswordFocusController,
+                                  curve: Curves.easeOut,
                                 ),
                               ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(15),
-                                borderSide: BorderSide(
-                                  color: Colors.white.withOpacity(0.2),
-                                ),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(15),
-                                borderSide: BorderSide(
-                                  color: Colors.white,
-                                  width: 2,
-                                ),
-                              ),
-                              prefixIcon: Icon(
-                                Icons.lock_outline,
-                                color: Colors.white70,
-                              ),
-                              suffixIcon: GestureDetector(
-                                onTap: () {
-                                  setState(() {
-                                    _obscureConfirmPassword =
-                                        !_obscureConfirmPassword;
-                                  });
+                              child: AnimatedBuilder(
+                                animation: _confirmPasswordFocusController,
+                                builder: (context, child) {
+                                  return Container(
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(15),
+                                      boxShadow: _confirmPasswordFocusController.value > 0.5
+                                          ? [
+                                              BoxShadow(
+                                                color: Colors.black.withOpacity(0.25),
+                                                blurRadius: 12,
+                                                spreadRadius: 2,
+                                              )
+                                            ]
+                                          : [],
+                                    ),
+                                    child: TextFormField(
+                                      controller: confirmPasswordController,
+                                      decoration: InputDecoration(
+                                        hintText: 'Confirm Password',
+                                        hintStyle: TextStyle(color: Colors.white60),
+                                        filled: true,
+                                        fillColor: Colors.white.withOpacity(0.15),
+                                        border: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(15),
+                                          borderSide: BorderSide(
+                                            color: Colors.white.withOpacity(0.3),
+                                          ),
+                                        ),
+                                        enabledBorder: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(15),
+                                          borderSide: BorderSide(
+                                            color: Colors.white.withOpacity(0.2),
+                                          ),
+                                        ),
+                                        focusedBorder: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(15),
+                                          borderSide: BorderSide(
+                                            color: Colors.white,
+                                            width: 2,
+                                          ),
+                                        ),
+                                        prefixIcon: Icon(
+                                          Icons.lock_outline,
+                                          color: Colors.white70,
+                                        ),
+                                        suffixIcon: GestureDetector(
+                                          onTap: () {
+                                            setState(() {
+                                              _obscureConfirmPassword =
+                                                  !_obscureConfirmPassword;
+                                            });
+                                          },
+                                          child: Icon(
+                                            _obscureConfirmPassword
+                                                ? Icons.visibility_off
+                                                : Icons.visibility,
+                                            color: Colors.white70,
+                                          ),
+                                        ),
+                                      ),
+                                      style: const TextStyle(color: Colors.white),
+                                      obscureText: _obscureConfirmPassword,
+                                      validator: (value) => value?.isEmpty ?? true
+                                          ? 'Please confirm your password'
+                                          : null,
+                                    ),
+                                  );
                                 },
-                                child: Icon(
-                                  _obscureConfirmPassword
-                                      ? Icons.visibility_off
-                                      : Icons.visibility,
-                                  color: Colors.white70,
-                                ),
                               ),
                             ),
-                            style: const TextStyle(color: Colors.white),
-                            obscureText: _obscureConfirmPassword,
-                            validator: (value) => value?.isEmpty ?? true
-                                ? 'Please confirm your password'
-                                : null,
                           ),
                         ],
                       ),
@@ -886,34 +1244,35 @@ class _SignUpPageState extends State<SignUpPage> with SingleTickerProviderStateM
                               ),
                             ),
                             const SizedBox(height: 12),
-                            SizedBox(
-                              width: double.infinity,
-                              height: 45,
-                              child: ElevatedButton.icon(
-                                onPressed:
-                                    isGettingLocation ? null : _getShopLocation,
-                                icon: isGettingLocation
-                                    ? const SizedBox(
-                                        width: 18,
-                                        height: 18,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          color: Colors.white,
-                                        ),
-                                      )
-                                    : const Icon(Icons.my_location),
-                                label: Text(
-                                  shopLocation != null
-                                      ? 'Update Location'
-                                      : 'Get My Location',
-                                ),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.white.withOpacity(0.2),
-                                  foregroundColor: Colors.white,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
+                            _HoverButton(
+                              onPressed: isGettingLocation ? null : _getShopLocation,
+                              isLoading: isGettingLocation,
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  if (isGettingLocation)
+                                    const SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                      ),
+                                    )
+                                  else
+                                    Icon(Icons.my_location, color: Colors.white),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    shopLocation != null
+                                        ? 'Update Location'
+                                        : 'Get My Location',
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.white,
+                                    ),
                                   ),
-                                ),
+                                ],
                               ),
                             ),
                           ],
@@ -923,81 +1282,40 @@ class _SignUpPageState extends State<SignUpPage> with SingleTickerProviderStateM
                     ],
 
                     // Sign Up Button
-                    SizedBox(
-                      height: 56,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(18),
-                          gradient: LinearGradient(
-                            colors: [
-                              Colors.white,
-                              Colors.white.withOpacity(0.95),
-                            ],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.25),
-                              blurRadius: 20,
-                              spreadRadius: 3,
-                            ),
-                            BoxShadow(
-                              color: Colors.white.withOpacity(0.5),
-                              blurRadius: 10,
-                              spreadRadius: -3,
-                              offset: const Offset(0, -2),
-                            ),
-                          ],
-                        ),
-                        child: ElevatedButton(
-                          onPressed: isLoading ? null : _handleSignUp,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.transparent,
-                            shadowColor: Colors.transparent,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(18),
-                            ),
-                          ),
-                          child: isLoading
-                              ? SizedBox(
-                                  width: 24,
-                                  height: 24,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 3,
-                                    valueColor: AlwaysStoppedAnimation<Color>(
-                                      isClient
-                                          ? Colors.blue[700]!
-                                          : Colors.green[700]!,
-                                    ),
-                                  ),
-                                )
-                              : Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Text(
-                                      'Create Account',
-                                      style: TextStyle(
-                                        fontSize: 17,
-                                        fontWeight: FontWeight.w800,
-                                        color: isClient
-                                            ? Colors.blue[700]
-                                            : Colors.green[700],
-                                        letterSpacing: 0.6,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Icon(
-                                      Icons.arrow_forward_rounded,
-                                      color: isClient
-                                          ? Colors.blue[700]
-                                          : Colors.green[700],
-                                      size: 20,
-                                    ),
-                                  ],
+                    _HoverButton(
+                      onPressed: isLoading ? null : _handleSignUp,
+                      isLoading: isLoading,
+                      child: isLoading
+                          ? SizedBox(
+                              width: 24,
+                              height: 24,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 3,
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  Colors.white,
                                 ),
-                        ),
-                      ),
+                              ),
+                            )
+                          : Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  'Create Account',
+                                  style: TextStyle(
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.w800,
+                                    color: Colors.white,
+                                    letterSpacing: 0.6,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Icon(
+                                  Icons.arrow_forward_rounded,
+                                  color: Colors.white,
+                                  size: 20,
+                                ),
+                              ],
+                            ),
                     ),
 
                     const SizedBox(height: 20),
@@ -1015,35 +1333,384 @@ class _SignUpPageState extends State<SignUpPage> with SingleTickerProviderStateM
                             letterSpacing: 0.2,
                           ),
                         ),
-                        GestureDetector(
-                          onTap: () {
+                        _HoverTextButton(
+                          label: 'Sign In',
+                          onPressed: () {
                             Navigator.pushReplacementNamed(
                               context,
                               '/sign-in',
                               arguments: {'userType': userType},
                             );
                           },
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                            child: Text(
-                              'Sign In',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w800,
-                                fontSize: 14,
-                                decoration: TextDecoration.underline,
-                                decorationColor: Colors.white.withOpacity(0.8),
-                                decorationThickness: 2.5,
-                                letterSpacing: 0.3,
-                              ),
-                            ),
-                          ),
                         ),
                       ],
                     ),
                   ],
                 ),
               ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// Reusable Hover Button Widget
+class _HoverButton extends StatefulWidget {
+  final VoidCallback? onPressed;
+  final Widget child;
+  final bool isLoading;
+
+  const _HoverButton({
+    required this.onPressed,
+    required this.child,
+    this.isLoading = false,
+  });
+
+  @override
+  State<_HoverButton> createState() => _HoverButtonState();
+}
+
+class _HoverButtonState extends State<_HoverButton>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _hoverController;
+  late Animation<double> _scaleAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _hoverController = AnimationController(
+      duration: Duration(milliseconds: 300),
+      vsync: this,
+    );
+
+    _scaleAnimation = Tween<double>(begin: 1.0, end: 1.05)
+        .animate(
+      CurvedAnimation(
+        parent: _hoverController,
+        curve: Curves.easeOut,
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _hoverController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: widget.onPressed == null
+          ? SystemMouseCursors.forbidden
+          : SystemMouseCursors.click,
+      onEnter: widget.onPressed == null
+          ? null
+          : (_) => _hoverController.forward(),
+      onExit: widget.onPressed == null
+          ? null
+          : (_) => _hoverController.reverse(),
+      child: ScaleTransition(
+        scale: _scaleAnimation,
+        child: GestureDetector(
+          onTap: widget.isLoading ? null : widget.onPressed,
+          child: SizedBox(
+            height: 56,
+            width: double.infinity,
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(18),
+                gradient: LinearGradient(
+                  colors: [
+                    Color(0xFF0f3460),
+                    Color(0xFF533483),
+                  ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.3),
+                    blurRadius: 20,
+                    spreadRadius: 3,
+                  ),
+                  BoxShadow(
+                    color: Colors.white.withOpacity(0.1),
+                    blurRadius: 10,
+                    spreadRadius: -3,
+                    offset: const Offset(0, -2),
+                  ),
+                ],
+              ),
+              child: Center(child: widget.child),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// Reusable Hover Text Button Widget
+class _HoverTextButton extends StatefulWidget {
+  final String label;
+  final VoidCallback onPressed;
+
+  const _HoverTextButton({
+    required this.label,
+    required this.onPressed,
+  });
+
+  @override
+  State<_HoverTextButton> createState() => _HoverTextButtonState();
+}
+
+class _HoverTextButtonState extends State<_HoverTextButton>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _hoverController;
+  late Animation<double> _scaleAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _hoverController = AnimationController(
+      duration: Duration(milliseconds: 300),
+      vsync: this,
+    );
+
+    _scaleAnimation = Tween<double>(begin: 1.0, end: 1.08)
+        .animate(
+      CurvedAnimation(
+        parent: _hoverController,
+        curve: Curves.easeOut,
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _hoverController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => _hoverController.forward(),
+      onExit: (_) => _hoverController.reverse(),
+      child: ScaleTransition(
+        scale: _scaleAnimation,
+        child: GestureDetector(
+          onTap: widget.onPressed,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+            child: Text(
+              widget.label,
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w800,
+                fontSize: 14,
+                decoration: TextDecoration.underline,
+                decorationColor: Colors.white.withOpacity(0.8),
+                decorationThickness: 2.5,
+                letterSpacing: 0.3,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// Reusable Hover Back Button Widget
+class _HoverBackButton extends StatefulWidget {
+  final VoidCallback onPressed;
+
+  const _HoverBackButton({
+    required this.onPressed,
+  });
+
+  @override
+  State<_HoverBackButton> createState() => _HoverBackButtonState();
+}
+
+class _HoverBackButtonState extends State<_HoverBackButton>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _hoverController;
+  late Animation<double> _scaleAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _hoverController = AnimationController(
+      duration: Duration(milliseconds: 300),
+      vsync: this,
+    );
+
+    _scaleAnimation = Tween<double>(begin: 1.0, end: 1.1)
+        .animate(
+      CurvedAnimation(
+        parent: _hoverController,
+        curve: Curves.easeOut,
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _hoverController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => _hoverController.forward(),
+      onExit: (_) => _hoverController.reverse(),
+      child: ScaleTransition(
+        scale: _scaleAnimation,
+        child: GestureDetector(
+          onTap: widget.onPressed,
+          child: Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.1),
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: Colors.white.withOpacity(0.3),
+                width: 1.5,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.2),
+                  blurRadius: 12,
+                  spreadRadius: 2,
+                ),
+              ],
+            ),
+            child: Icon(
+              Icons.arrow_back_rounded,
+              color: Colors.white,
+              size: 20,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// Gender Option Widget with Hover Animation
+class _GenderOption extends StatefulWidget {
+  final IconData icon;
+  final Color iconColor;
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const _GenderOption({
+    required this.icon,
+    required this.iconColor,
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  State<_GenderOption> createState() => _GenderOptionState();
+}
+
+class _GenderOptionState extends State<_GenderOption>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _hoverController;
+  late Animation<double> _scaleAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _hoverController = AnimationController(
+      duration: Duration(milliseconds: 300),
+      vsync: this,
+    );
+
+    _scaleAnimation = Tween<double>(begin: 1.0, end: 1.02)
+        .animate(
+      CurvedAnimation(
+        parent: _hoverController,
+        curve: Curves.easeOut,
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _hoverController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => _hoverController.forward(),
+      onExit: (_) => _hoverController.reverse(),
+      child: ScaleTransition(
+        scale: _scaleAnimation,
+        child: GestureDetector(
+          onTap: widget.onTap,
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            decoration: BoxDecoration(
+              color: widget.isSelected
+                  ? Colors.white.withOpacity(0.15)
+                  : Colors.white.withOpacity(0.05),
+              border: Border.all(
+                color: widget.isSelected
+                    ? Colors.white.withOpacity(0.5)
+                    : Colors.white.withOpacity(0.2),
+                width: widget.isSelected ? 2 : 1.5,
+              ),
+              borderRadius: BorderRadius.circular(15),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: widget.iconColor.withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(
+                    widget.icon,
+                    color: widget.iconColor,
+                    size: 22,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    widget.label,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                if (widget.isSelected)
+                  Icon(
+                    Icons.check_circle,
+                    color: Colors.green[300],
+                    size: 24,
+                  ),
+              ],
             ),
           ),
         ),

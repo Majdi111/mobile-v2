@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'dart:async';
-import 'firebase_options.dart';
 import 'controllers/notification_controller.dart';
+
+import 'pages/bootstrap_page.dart';
 
 // Import all pages
 import 'pages/splash_page.dart';
@@ -19,13 +19,12 @@ import 'pages/create_booking_page.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
 
-  // Start notification checker
-  _startNotificationChecker();
-
+  // Don't await Firebase initialization here.
+  // If initialization hangs/crashes on Android, the app can get stuck on the
+  // native Flutter logo because Flutter never produces the first frame.
+  // Bootstrapping inside Flutter ensures we render immediately and can surface
+  // any startup error to the user.
   runApp(const GlowApp());
 }
 
@@ -57,8 +56,9 @@ class GlowApp extends StatelessWidget {
         ),
         fontFamily: 'Poppins',
       ),
-      initialRoute: '/splash',
+      initialRoute: '/bootstrap',
       routes: {
+        '/bootstrap': (context) => BootstrapPage(onStartNotifications: _startNotificationChecker),
         '/splash': (context) => SplashPage(),
         '/welcome': (context) => WelcomePage(),
         '/user-type': (context) => UserTypePage(),

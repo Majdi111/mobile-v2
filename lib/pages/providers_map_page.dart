@@ -653,7 +653,7 @@ class _ProvidersMapPageState extends State<ProvidersMapPage> {
           
           // Quick Access Buttons
           Positioned(
-            bottom: 16,
+            bottom: 120,
             right: 16,
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -679,7 +679,7 @@ class _ProvidersMapPageState extends State<ProvidersMapPage> {
           
           // Provider count badge and filter toggle
           Positioned(
-            bottom: 16,
+            bottom: 120,
             left: 16,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

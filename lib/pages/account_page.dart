@@ -42,7 +42,7 @@ class _AccountPageState extends State<AccountPage> {
           SliverAppBar(
             expandedHeight: 160,
             floating: false,
-            pinned: true,
+            pinned: false,
             backgroundColor: Colors.transparent,
             elevation: 0,
             flexibleSpace: FlexibleSpaceBar(
@@ -266,7 +266,7 @@ class _AccountPageState extends State<AccountPage> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 120),
                 ],
               ),
             ),

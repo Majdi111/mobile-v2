@@ -6,8 +6,13 @@ class WelcomePage extends StatefulWidget {
   _WelcomePageState createState() => _WelcomePageState();
 }
 
-class _WelcomePageState extends State<WelcomePage> with SingleTickerProviderStateMixin {
+class _WelcomePageState extends State<WelcomePage> with TickerProviderStateMixin {
   late AnimationController _rotationController;
+  late AnimationController _buttonController;
+  late Animation<double> _buttonScaleAnimation;
+  late AnimationController _pageTransitionController;
+  late Animation<double> _pageOpacity;
+  late Animation<Offset> _pageSlide;
 
   final List<CategoryCard> categories = [
     CategoryCard(
@@ -16,15 +21,15 @@ class _WelcomePageState extends State<WelcomePage> with SingleTickerProviderStat
     ),
     CategoryCard(
       title: 'Spa & Wellness',
-      imagePath: 'assets/images/spa_wellness.jpg',
+      imagePath: 'pictures/spa.jpg',
     ),
     CategoryCard(
       title: 'Nail Care',
-      imagePath: 'assets/images/nail_care.jpg',
+      imagePath: 'pictures/nail.jpg',
     ),
     CategoryCard(
       title: 'Makeup',
-      imagePath: 'assets/images/makeup.jpg',
+      imagePath: 'pictures/makeup.jpg',
     ),
   ];
 
@@ -35,11 +40,38 @@ class _WelcomePageState extends State<WelcomePage> with SingleTickerProviderStat
       duration: Duration(seconds: 20),
       vsync: this,
     )..repeat();
+    
+    _buttonController = AnimationController(
+      duration: Duration(milliseconds: 800),
+      vsync: this,
+    )..repeat(reverse: true);
+    
+    _buttonScaleAnimation = Tween<double>(begin: 1.0, end: 1.05).animate(
+      CurvedAnimation(parent: _buttonController, curve: Curves.easeInOut),
+    );
+    
+    // Page transition animation
+    _pageTransitionController = AnimationController(
+      duration: Duration(milliseconds: 1200),
+      vsync: this,
+    );
+    
+    _pageOpacity = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _pageTransitionController, curve: Curves.easeIn),
+    );
+    
+    _pageSlide = Tween<Offset>(begin: Offset(0, 0.3), end: Offset.zero).animate(
+      CurvedAnimation(parent: _pageTransitionController, curve: Curves.easeOut),
+    );
+    
+    _pageTransitionController.forward();
   }
 
   @override
   void dispose() {
     _rotationController.dispose();
+    _buttonController.dispose();
+    _pageTransitionController.dispose();
     super.dispose();
   }
 
@@ -49,37 +81,38 @@ class _WelcomePageState extends State<WelcomePage> with SingleTickerProviderStat
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
             colors: [
-              Colors.blue[700]!,
-              Colors.blue[900]!,
+              Color(0xFF1a1a3e),
+              Color(0xFF16213e),
+              Color(0xFF0f3460),
+              Color(0xFF533483),
             ],
+            stops: [0.0, 0.3, 0.6, 1.0],
           ),
         ),
-        child: SafeArea(
-          child: Column(
+        child: FadeTransition(
+          opacity: _pageOpacity,
+          child: SlideTransition(
+            position: _pageSlide,
+            child: SafeArea(
+              child: Column(
             children: [
               // Logo at top
               Padding(
                 padding: EdgeInsets.only(top: 20),
                 child: Container(
-                  width: 80,
-                  height: 80,
+                  width: 120,
+                  height: 120,
                   decoration: BoxDecoration(
-                    color: Colors.black,
-                    borderRadius: BorderRadius.circular(25),
+                    borderRadius: BorderRadius.circular(30),
                   ),
-                  child: Center(
-                    child: Text(
-                      'Glow',
-                      style: TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.w900,
-                        color: Colors.purple[400],
-                        fontStyle: FontStyle.italic,
-                        letterSpacing: 2,
-                      ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(30),
+                    child: Image.asset(
+                      'pictures/logo.jpg',
+                      fit: BoxFit.cover,
                     ),
                   ),
                 ),
@@ -93,7 +126,7 @@ class _WelcomePageState extends State<WelcomePage> with SingleTickerProviderStat
                   Text(
                     'Welcome to Glow',
                     style: TextStyle(
-                      fontSize: 36,
+                      fontSize: 28,
                       fontWeight: FontWeight.w900,
                       color: Colors.white,
                       letterSpacing: 1,
@@ -103,7 +136,7 @@ class _WelcomePageState extends State<WelcomePage> with SingleTickerProviderStat
                   Text(
                     'Your beauty & wellness companion',
                     style: TextStyle(
-                      fontSize: 16,
+                      fontSize: 12,
                       color: Colors.white70,
                       fontWeight: FontWeight.w300,
                       letterSpacing: 0.5,
@@ -142,64 +175,77 @@ class _WelcomePageState extends State<WelcomePage> with SingleTickerProviderStat
                 child: SizedBox(
                   width: double.infinity,
                   height: 60,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(30),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.3),
-                          blurRadius: 15,
-                          spreadRadius: 2,
+                  child: ScaleTransition(
+                    scale: _buttonScaleAnimation,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(30),
+                        border: Border.all(
+                          color: Colors.white,
+                          width: 2,
                         ),
-                      ],
-                    ),
-                    child: ElevatedButton(
-                      onPressed: () {
-                        Navigator.pushNamed(context, '/user-type');
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(30),
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            Color(0xFF0f3460),
+                            Color(0xFF533483),
+                          ],
                         ),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            'Get Started',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.purple[700],
-                              letterSpacing: 1,
-                            ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Color(0xFF533483).withOpacity(0.6),
+                            blurRadius: 25,
+                            spreadRadius: 4,
+                            offset: Offset(0, 12),
                           ),
-                          SizedBox(width: 10),
-                          Icon(
-                            Icons.arrow_forward,
-                            color: Colors.purple[700],
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.3),
+                            blurRadius: 15,
+                            spreadRadius: 2,
                           ),
                         ],
+                      ),
+                      child: ElevatedButton(
+                        onPressed: () {
+                          Navigator.pushNamed(context, '/user-type');
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.transparent,
+                          shadowColor: Colors.transparent,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(30),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              'Get Started',
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.w800,
+                                color: Colors.white,
+                                letterSpacing: 1.5,
+                              ),
+                            ),
+                            SizedBox(width: 12),
+                            Icon(
+                              Icons.arrow_forward,
+                              color: Colors.white,
+                              size: 24,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
 
-              // Footer text
-              Padding(
-                padding: EdgeInsets.only(bottom: 20),
-                child: Text(
-                  'Join thousands of happy customers',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Colors.white60,
-                    fontWeight: FontWeight.w300,
-                  ),
-                ),
-              ),
             ],
+          ),
+            ),
           ),
         ),
       ),

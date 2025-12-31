@@ -23,100 +23,132 @@ class _ClientMainPageState extends State<ClientMainPage> {
     const AccountPage(),
   ];
 
+  final List<IconData> _icons = [
+    Icons.home_rounded,
+    Icons.location_on_rounded,
+    Icons.calendar_month_rounded,
+    Icons.person_rounded,
+  ];
+
+  final List<IconData> _outlinedIcons = [
+    Icons.home_outlined,
+    Icons.location_on_outlined,
+    Icons.calendar_month_outlined,
+    Icons.person_outline_rounded,
+  ];
+
+  final List<String> _labels = ['Home', 'Map', 'Agenda', 'Profile'];
+
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
     return Scaffold(
+      extendBody: true,
       body: _pages[_currentIndex],
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(20),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Colors.transparent,
-                  borderRadius: BorderRadius.circular(20),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.15),
-                      blurRadius: 20,
-                      spreadRadius: 1,
-                      offset: const Offset(0, 8),
-                    ),
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.08),
-                      blurRadius: 8,
-                      spreadRadius: 0,
-                      offset: const Offset(0, 2),
-                    ),
+      bottomNavigationBar: Container(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 25),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(30),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+            child: Container(
+              height: 75,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Colors.white.withOpacity(0.85),
+                    Colors.white.withOpacity(0.75),
                   ],
                 ),
-                child: NavigationBarTheme(
-                  data: NavigationBarThemeData(
-                    backgroundColor: Colors.white.withValues(alpha: 0.95),
-                    indicatorColor: Colors.purple[100],
-                    indicatorShape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    elevation: 0,
-                    labelTextStyle:
-                        WidgetStateProperty.resolveWith<TextStyle>((states) {
-                      final selected = states.contains(WidgetState.selected);
-                      return TextStyle(
-                        fontSize: selected ? 12 : 11,
-                        fontWeight:
-                            selected ? FontWeight.w700 : FontWeight.w500,
-                        color: selected ? Colors.purple[600] : Colors.grey[500],
-                      );
-                    }),
-                    iconTheme: WidgetStateProperty.resolveWith<IconThemeData>(
-                        (states) {
-                      final selected = states.contains(WidgetState.selected);
-                      return IconThemeData(
-                        size: 26,
-                        color: selected ? Colors.purple[600] : Colors.grey[400],
-                      );
-                    }),
+                borderRadius: BorderRadius.circular(30),
+                border: Border.all(
+                  color: Colors.white.withOpacity(0.5),
+                  width: 1.5,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.08),
+                    blurRadius: 30,
+                    spreadRadius: 0,
+                    offset: const Offset(0, 10),
                   ),
-                  child: NavigationBar(
-                    height: 70,
-                    selectedIndex: _currentIndex,
-                    labelBehavior:
-                        NavigationDestinationLabelBehavior.onlyShowSelected,
-                    destinations: [
-                      NavigationDestination(
-                        icon: const Icon(Icons.home_outlined),
-                        selectedIcon: const Icon(Icons.home_rounded),
-                        label: 'Home',
-                      ),
-                      NavigationDestination(
-                        icon: const Icon(Icons.location_on_outlined),
-                        selectedIcon: const Icon(Icons.location_on_rounded),
-                        label: 'GPS',
-                      ),
-                      NavigationDestination(
-                        icon: const Icon(Icons.calendar_month_outlined),
-                        selectedIcon: const Icon(Icons.calendar_month_rounded),
-                        label: 'Agenda',
-                      ),
-                      NavigationDestination(
-                        icon: const Icon(Icons.person_outline_rounded),
-                        selectedIcon: const Icon(Icons.person_rounded),
-                        label: 'Account',
-                      ),
-                    ],
-                    onDestinationSelected: (index) {
+                  BoxShadow(
+                    color: Colors.purple.withOpacity(0.05),
+                    blurRadius: 20,
+                    spreadRadius: 5,
+                    offset: const Offset(0, 5),
+                  ),
+                ],
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: List.generate(4, (index) {
+                  final isSelected = _currentIndex == index;
+                  return GestureDetector(
+                    onTap: () {
                       if (index == _currentIndex) return;
                       HapticFeedback.selectionClick();
                       setState(() => _currentIndex = index);
                     },
-                  ),
-                ),
+                    behavior: HitTestBehavior.opaque,
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.easeOutCubic,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: isSelected ? 18 : 12,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        gradient: isSelected
+                            ? LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [
+                                  Colors.purple.shade400,
+                                  Colors.blue.shade600,
+                                ],
+                              )
+                            : null,
+                        borderRadius: BorderRadius.circular(20),
+                        boxShadow: isSelected
+                            ? [
+                                BoxShadow(
+                                  color: Colors.purple.withOpacity(0.35),
+                                  blurRadius: 15,
+                                  spreadRadius: 0,
+                                  offset: const Offset(0, 5),
+                                ),
+                              ]
+                            : null,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            isSelected ? _icons[index] : _outlinedIcons[index],
+                            color: isSelected
+                                ? Colors.white
+                                : Colors.grey.shade500,
+                            size: 24,
+                          ),
+                          if (isSelected) ...[
+                            const SizedBox(width: 8),
+                            Text(
+                              _labels[index],
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 13,
+                                letterSpacing: 0.3,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  );
+                }),
               ),
             ),
           ),
