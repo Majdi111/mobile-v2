@@ -19,7 +19,7 @@ class _ProviderAgendaPageState extends State<ProviderAgendaPage> {
   final BookingController _bookingController = BookingController();
   final FirebaseFirestore _db = FirebaseFirestore.instance;
   Timer? _statusUpdateTimer;
-  
+
   CalendarFormat _calendarFormat = CalendarFormat.month;
   DateTime _focusedDay = DateTime.now();
   DateTime? _selectedDay;
@@ -31,10 +31,10 @@ class _ProviderAgendaPageState extends State<ProviderAgendaPage> {
     super.initState();
     _selectedDay = _focusedDay;
     _loadBookings();
-    
+
     // Update booking statuses on load
     _bookingController.updateBookingStatusesBasedOnTime();
-    
+
     // Set up periodic status updates every 30 seconds
     _statusUpdateTimer = Timer.periodic(const Duration(seconds: 30), (timer) {
       _bookingController.updateBookingStatusesBasedOnTime();
@@ -88,12 +88,12 @@ class _ProviderAgendaPageState extends State<ProviderAgendaPage> {
     final dateKey = DateTime(day.year, day.month, day.day);
     final today = DateTime.now();
     final todayKey = DateTime(today.year, today.month, today.day);
-    
+
     // Don't show markers for past dates
     if (dateKey.isBefore(todayKey)) {
       return [];
     }
-    
+
     // Get bookings for this day and filter out cancelled ones
     final bookings = _bookingsByDate[dateKey] ?? [];
     return bookings.where((booking) => booking.status != 'cancelled').toList();
@@ -102,275 +102,496 @@ class _ProviderAgendaPageState extends State<ProviderAgendaPage> {
   @override
   Widget build(BuildContext context) {
     final user = _authController.getCurrentUser();
-    
+
     if (user == null) {
       return Scaffold(
-        appBar: AppBar(
-          title: const Text('Agenda'),
-          backgroundColor: Colors.green,
-          foregroundColor: Colors.white,
-          automaticallyImplyLeading: false,
+        backgroundColor: const Color(0xFFF5F5F7),
+        body: CustomScrollView(
+          slivers: [
+            SliverAppBar(
+              expandedHeight: 120,
+              floating: false,
+              pinned: true,
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              automaticallyImplyLeading: false,
+              flexibleSpace: FlexibleSpaceBar(
+                background: Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Color(0xFF0a7561),
+                        Color(0xFF155a4d),
+                        Color(0xFF1a9d6f),
+                      ],
+                      stops: [0.0, 0.5, 1.0],
+                    ),
+                    borderRadius: const BorderRadius.only(
+                      bottomLeft: Radius.circular(28),
+                      bottomRight: Radius.circular(28),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Color(0xFF1a7561).withValues(alpha: 0.3),
+                        blurRadius: 16,
+                        spreadRadius: 2,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                        child: Text(
+                          'Agenda',
+                          style: TextStyle(
+                            fontSize: 28,
+                            fontWeight: FontWeight.w900,
+                            color: Colors.white,
+                            letterSpacing: -0.5,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            SliverFillRemaining(
+              child: Center(child: Text('Please sign in')),
+            ),
+          ],
         ),
-        body: const Center(child: Text('Please sign in')),
       );
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('My Agenda'),
-        backgroundColor: Colors.green,
-        foregroundColor: Colors.white,
-        automaticallyImplyLeading: false,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.logout),
-            onPressed: () async {
-              await _authController.signOut();
-              Navigator.pushNamedAndRemoveUntil(context, '/', (route) => false);
-            },
-          ),
-        ],
-      ),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            // Calendar Section
-            Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.grey.withOpacity(0.1),
-                    spreadRadius: 1,
-                    blurRadius: 5,
+      backgroundColor: const Color(0xFFF5F5F7),
+      body: CustomScrollView(
+        slivers: [
+          // Modern App Bar matching dashboard and services
+          SliverAppBar(
+            expandedHeight: 120,
+            floating: false,
+            pinned: true,
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            automaticallyImplyLeading: false,
+            flexibleSpace: FlexibleSpaceBar(
+              background: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Color(0xFF0a7561),
+                      Color(0xFF155a4d),
+                      Color(0xFF1a9d6f),
+                    ],
+                    stops: [0.0, 0.5, 1.0],
                   ),
-                ],
-              ),
-              child: TableCalendar(
-                firstDay: DateTime.utc(2020, 1, 1),
-                lastDay: DateTime.utc(2030, 12, 31),
-                focusedDay: _focusedDay,
-                calendarFormat: _calendarFormat,
-                selectedDayPredicate: (day) {
-                  return isSameDay(_selectedDay, day);
-                },
-                eventLoader: _getBookingsForDayMarker,
-                onDaySelected: (selectedDay, focusedDay) {
-                  setState(() {
-                    _selectedDay = selectedDay;
-                    _focusedDay = focusedDay;
-                    _selectedDayBookings = _getBookingsForDay(selectedDay);
-                  });
-                },
-                onFormatChanged: (format) {
-                  setState(() {
-                    _calendarFormat = format;
-                  });
-                },
-                onPageChanged: (focusedDay) {
-                  _focusedDay = focusedDay;
-                },
-                calendarStyle: CalendarStyle(
-                  todayDecoration: BoxDecoration(
-                    color: Colors.green.withOpacity(0.3),
-                    shape: BoxShape.circle,
+                  borderRadius: const BorderRadius.only(
+                    bottomLeft: Radius.circular(28),
+                    bottomRight: Radius.circular(28),
                   ),
-                  selectedDecoration: const BoxDecoration(
-                    color: Colors.green,
-                    shape: BoxShape.circle,
-                  ),
-                  markerDecoration: const BoxDecoration(
-                    color: Colors.orange,
-                    shape: BoxShape.circle,
-                  ),
-                  weekendTextStyle: const TextStyle(color: Colors.red),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Color(0xFF1a7561).withValues(alpha: 0.3),
+                      blurRadius: 16,
+                      spreadRadius: 2,
+                      offset: const Offset(0, 8),
+                    ),
+                  ],
                 ),
-                headerStyle: const HeaderStyle(
-                  formatButtonVisible: true,
-                  titleCentered: true,
-                  formatButtonShowsNext: false,
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            
-            // Selected Day Bookings
-            if (_selectedDayBookings.isNotEmpty) ...[
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Bookings for ${_formatDate(_selectedDay ?? DateTime.now())}',
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'My Agenda',
+                                style: TextStyle(
+                                  fontSize: 28,
+                                  fontWeight: FontWeight.w900,
+                                  color: Colors.white,
+                                  letterSpacing: -0.5,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'Manage your bookings',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: Colors.white70,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    ListView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: _selectedDayBookings.length,
-                      itemBuilder: (context, index) {
-                        final booking = _selectedDayBookings[index];
-                        return _buildBookingCard(booking);
-                      },
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 24),
-            ],
-            
-            // Pending Bookings Section
-            StreamBuilder<QuerySnapshot>(
-              stream: _db
-                  .collection('bookings')
-                  .where('provider_id', isEqualTo: user.uid)
-                  .where('status', isEqualTo: 'pending')
-                  .snapshots(),
-              builder: (context, snapshot) {
-                if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-                  return const SizedBox.shrink();
-                }
-                
-                final pendingBookings = snapshot.data!.docs
-                    .map((doc) => BookingModel.fromFirestore(doc))
-                    .toList();
-                
-                // Sort by booking date
-                pendingBookings.sort((a, b) => a.bookingDate.compareTo(b.bookingDate));
-                
-                return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          const Icon(Icons.pending_actions, color: Colors.orange),
-                          const SizedBox(width: 8),
-                          const Text(
-                            'Pending Confirmations',
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                            ),
+            ),
+          ),
+
+          // Content
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  // Calendar Section
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.grey.withOpacity(0.1),
+                          spreadRadius: 1,
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: TableCalendar(
+                        firstDay: DateTime.utc(2020, 1, 1),
+                        lastDay: DateTime.utc(2030, 12, 31),
+                        focusedDay: _focusedDay,
+                        calendarFormat: _calendarFormat,
+                        selectedDayPredicate: (day) {
+                          return isSameDay(_selectedDay, day);
+                        },
+                        eventLoader: _getBookingsForDayMarker,
+                        onDaySelected: (selectedDay, focusedDay) {
+                          setState(() {
+                            _selectedDay = selectedDay;
+                            _focusedDay = focusedDay;
+                            _selectedDayBookings =
+                                _getBookingsForDay(selectedDay);
+                          });
+                        },
+                        onFormatChanged: (format) {
+                          setState(() {
+                            _calendarFormat = format;
+                          });
+                        },
+                        onPageChanged: (focusedDay) {
+                          _focusedDay = focusedDay;
+                        },
+                        calendarStyle: CalendarStyle(
+                          todayDecoration: BoxDecoration(
+                            color: Color(0xFF0a7561).withOpacity(0.3),
+                            shape: BoxShape.circle,
                           ),
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.orange,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Text(
-                              '${pendingBookings.length}',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
+                          selectedDecoration: const BoxDecoration(
+                            color: Color(0xFF0a7561),
+                            shape: BoxShape.circle,
+                          ),
+                          markerDecoration: const BoxDecoration(
+                            color: Colors.orange,
+                            shape: BoxShape.circle,
+                          ),
+                          weekendTextStyle: const TextStyle(color: Colors.red),
+                        ),
+                        headerStyle: HeaderStyle(
+                          formatButtonVisible: true,
+                          titleCentered: true,
+                          formatButtonShowsNext: false,
+                          formatButtonDecoration: BoxDecoration(
+                            border: Border.all(color: Color(0xFF0a7561)),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          formatButtonTextStyle: TextStyle(
+                            color: Color(0xFF0a7561),
+                          ),
+                          titleTextStyle: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 17,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+
+                  // Selected Day Bookings
+                  if (_selectedDayBookings.isNotEmpty) ...[
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.grey.withOpacity(0.1),
+                            spreadRadius: 1,
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 12),
-                      ListView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: pendingBookings.length,
-                        itemBuilder: (context, index) {
-                          final booking = pendingBookings[index];
-                          return _buildPendingBookingCard(booking);
-                        },
-                      ),
-                      const SizedBox(height: 24),
-                    ],
-                  ),
-                );
-              },
-            ),
-            
-            // Confirmed Bookings Section
-            StreamBuilder<QuerySnapshot>(
-              stream: _db
-                  .collection('bookings')
-                  .where('provider_id', isEqualTo: user.uid)
-                  .where('status', isEqualTo: 'confirmed')
-                  .snapshots(),
-              builder: (context, snapshot) {
-                if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-                  return const SizedBox.shrink();
-                }
-                
-                final confirmedBookings = snapshot.data!.docs
-                    .map((doc) => BookingModel.fromFirestore(doc))
-                    .toList();
-                
-                // Sort by booking date
-                confirmedBookings.sort((a, b) => a.bookingDate.compareTo(b.bookingDate));
-                
-                return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(Icons.check_circle, color: Colors.blue),
-                          const SizedBox(width: 8),
-                          const Text(
-                            'Confirmed Bookings',
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.blue,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Text(
-                              '${confirmedBookings.length}',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
+                          Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: Color(0xFF0a7561).withOpacity(0.1),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Icon(
+                                  Icons.calendar_today,
+                                  color: Color(0xFF0a7561),
+                                  size: 20,
+                                ),
                               ),
-                            ),
+                              const SizedBox(width: 12),
+                              Text(
+                                'Bookings for ${_formatDate(_selectedDay ?? DateTime.now())}',
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+                          ListView.builder(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: _selectedDayBookings.length,
+                            itemBuilder: (context, index) {
+                              final booking = _selectedDayBookings[index];
+                              return _buildBookingCard(booking);
+                            },
                           ),
                         ],
                       ),
-                      const SizedBox(height: 12),
-                      ListView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: confirmedBookings.length,
-                        itemBuilder: (context, index) {
-                          final booking = confirmedBookings[index];
-                          return _buildConfirmedBookingCard(booking);
-                        },
-                      ),
-                      const SizedBox(height: 24),
-                    ],
+                    ),
+                    const SizedBox(height: 20),
+                  ],
+
+                  // Pending Bookings Section
+                  StreamBuilder<QuerySnapshot>(
+                    stream: _db
+                        .collection('bookings')
+                        .where('provider_id', isEqualTo: user.uid)
+                        .where('status', isEqualTo: 'pending')
+                        .snapshots(),
+                    builder: (context, snapshot) {
+                      if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+                        return const SizedBox.shrink();
+                      }
+
+                      final pendingBookings = snapshot.data!.docs
+                          .map((doc) => BookingModel.fromFirestore(doc))
+                          .toList();
+
+                      // Sort by booking date
+                      pendingBookings.sort(
+                          (a, b) => a.bookingDate.compareTo(b.bookingDate));
+
+                      return Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.grey.withOpacity(0.1),
+                              spreadRadius: 1,
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                    color: Colors.orange.withOpacity(0.1),
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Icon(
+                                    Icons.pending_actions,
+                                    color: Colors.orange,
+                                    size: 20,
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                const Text(
+                                  'Pending Confirmations',
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                const Spacer(),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.orange,
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Text(
+                                    '${pendingBookings.length}',
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 16),
+                            ListView.builder(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemCount: pendingBookings.length,
+                              itemBuilder: (context, index) {
+                                final booking = pendingBookings[index];
+                                return _buildPendingBookingCard(booking);
+                              },
+                            ),
+                          ],
+                        ),
+                      );
+                    },
                   ),
-                );
-              },
+                  const SizedBox(height: 20),
+
+                  // Confirmed Bookings Section
+                  StreamBuilder<QuerySnapshot>(
+                    stream: _db
+                        .collection('bookings')
+                        .where('provider_id', isEqualTo: user.uid)
+                        .where('status', isEqualTo: 'confirmed')
+                        .snapshots(),
+                    builder: (context, snapshot) {
+                      if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+                        return const SizedBox.shrink();
+                      }
+
+                      final confirmedBookings = snapshot.data!.docs
+                          .map((doc) => BookingModel.fromFirestore(doc))
+                          .toList();
+
+                      // Sort by booking date
+                      confirmedBookings.sort(
+                          (a, b) => a.bookingDate.compareTo(b.bookingDate));
+
+                      return Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.grey.withOpacity(0.1),
+                              spreadRadius: 1,
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                    color: Colors.blue.withOpacity(0.1),
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Icon(
+                                    Icons.check_circle,
+                                    color: Colors.blue,
+                                    size: 20,
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                const Text(
+                                  'Confirmed Bookings',
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                const Spacer(),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.blue,
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Text(
+                                    '${confirmedBookings.length}',
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 16),
+                            ListView.builder(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemCount: confirmedBookings.length,
+                              itemBuilder: (context, index) {
+                                final booking = confirmedBookings[index];
+                                return _buildConfirmedBookingCard(booking);
+                              },
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 20),
+                ],
+              ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -582,7 +803,8 @@ class _ProviderAgendaPageState extends State<ProviderAgendaPage> {
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.info_outline, color: Colors.blue[700], size: 20),
+                      Icon(Icons.info_outline,
+                          color: Colors.blue[700], size: 20),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -609,7 +831,8 @@ class _ProviderAgendaPageState extends State<ProviderAgendaPage> {
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.hourglass_bottom, color: Colors.green[700], size: 20),
+                      Icon(Icons.hourglass_bottom,
+                          color: Colors.green[700], size: 20),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -776,7 +999,7 @@ class _ProviderAgendaPageState extends State<ProviderAgendaPage> {
         booking.bookingDate.month == now.month &&
         booking.bookingDate.day == now.day;
     final isPast = booking.bookingDate.isBefore(now);
-    
+
     return Card(
       elevation: 2,
       margin: const EdgeInsets.only(bottom: 12),
@@ -1001,8 +1224,18 @@ class _ProviderAgendaPageState extends State<ProviderAgendaPage> {
 
   String _formatDate(DateTime date) {
     final months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec'
     ];
     return '${months[date.month - 1]} ${date.day}, ${date.year}';
   }

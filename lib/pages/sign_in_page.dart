@@ -116,6 +116,21 @@ class _SignInPageState extends State<SignInPage>
       builder: (dialogContext) {
         return StatefulBuilder(
           builder: (dialogContext, setDialogState) {
+            // Color scheme based on user type
+            List<Color> dialogGradientColors = userType == 'client'
+                ? [
+                    Color(0xFF1a1a3e),
+                    Color(0xFF16213e),
+                    Color(0xFF0f3460),
+                    Color(0xFF533483),
+                  ]
+                : [
+                    Color(0xFF0a2e1f),
+                    Color(0xFF0f3d2a),
+                    Color(0xFF155a4d),
+                    Color(0xFF1a7561),
+                  ];
+
             return Dialog(
               backgroundColor: Colors.transparent,
               elevation: 0,
@@ -125,12 +140,7 @@ class _SignInPageState extends State<SignInPage>
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [
-                      Color(0xFF1a1a3e),
-                      Color(0xFF16213e),
-                      Color(0xFF0f3460),
-                      Color(0xFF533483),
-                    ],
+                    colors: dialogGradientColors,
                     stops: [0.0, 0.3, 0.6, 1.0],
                   ),
                   borderRadius: BorderRadius.circular(28),
@@ -613,18 +623,28 @@ class _SignInPageState extends State<SignInPage>
     String title = isClient ? 'Client Sign In' : 'Provider Sign In';
     IconData icon = isClient ? Icons.person : Icons.business_center;
 
+    // Color scheme based on user type
+    List<Color> gradientColors = isClient
+        ? [
+            Color(0xFF1a1a3e),
+            Color(0xFF16213e),
+            Color(0xFF0f3460),
+            Color(0xFF533483),
+          ]
+        : [
+            Color(0xFF0a2e1f),
+            Color(0xFF0f3d2a),
+            Color(0xFF155a4d),
+            Color(0xFF1a7561),
+          ];
+
     return Scaffold(
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [
-              Color(0xFF1a1a3e),
-              Color(0xFF16213e),
-              Color(0xFF0f3460),
-              Color(0xFF533483),
-            ],
+            colors: gradientColors,
             stops: [0.0, 0.3, 0.6, 1.0],
           ),
         ),
@@ -1041,6 +1061,7 @@ class _SignInPageState extends State<SignInPage>
                     // Sign In Button with Unified Hover Animation
                     _HoverButton(
                       onPressed: isLoading ? null : _handleSignIn,
+                      userType: userType,
                       child: isLoading
                           ? SizedBox(
                               width: 24,
@@ -1152,10 +1173,12 @@ class _SignInPageState extends State<SignInPage>
 class _HoverButton extends StatefulWidget {
   final VoidCallback? onPressed;
   final Widget child;
+  final String userType;
 
   const _HoverButton({
     required this.onPressed,
     required this.child,
+    this.userType = 'client',
   });
 
   @override
@@ -1192,49 +1215,47 @@ class _HoverButtonState extends State<_HoverButton>
 
   @override
   Widget build(BuildContext context) {
+    final isClient = widget.userType == 'client';
+    final buttonColor = isClient ? Color(0xFF1e1e3f) : Color(0xFF0a4d3c);
+    final borderColor = isClient ? Colors.white.withOpacity(0.3) : Color(0xFF1a9d6f).withOpacity(0.5);
+    
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       onEnter: (_) => _hoverController.forward(),
       onExit: (_) => _hoverController.reverse(),
       child: ScaleTransition(
         scale: _scaleAnimation,
-        child: SizedBox(
-          height: 56,
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(18),
-              gradient: LinearGradient(
-                colors: [
-                  Color(0xFF533483).withOpacity(0.9),
-                  Color(0xFF0f3460).withOpacity(0.9),
+        child: Center(
+          child: SizedBox(
+            height: 52,
+            width: 200,
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(26),
+                color: buttonColor,
+                border: Border.all(
+                  color: borderColor,
+                  width: 2,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: buttonColor.withOpacity(0.5),
+                    blurRadius: 20,
+                    spreadRadius: 3,
+                  ),
                 ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: Color(0xFF533483).withOpacity(0.4),
-                  blurRadius: 25,
-                  spreadRadius: 5,
+              child: ElevatedButton(
+                onPressed: widget.onPressed,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.transparent,
+                  shadowColor: Colors.transparent,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(26),
+                  ),
                 ),
-                BoxShadow(
-                  color: Colors.white.withOpacity(0.1),
-                  blurRadius: 15,
-                  spreadRadius: -3,
-                  offset: const Offset(0, -4),
-                ),
-              ],
-            ),
-            child: ElevatedButton(
-              onPressed: widget.onPressed,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.transparent,
-                shadowColor: Colors.transparent,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(18),
-                ),
+                child: widget.child,
               ),
-              child: widget.child,
             ),
           ),
         ),

@@ -27,62 +27,210 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
   @override
   Widget build(BuildContext context) {
     final user = _authController.getCurrentUser();
-    
+
     if (user == null) {
-      return const Scaffold(
-        body: Center(child: Text('Please sign in')),
+      return Scaffold(
+        backgroundColor: const Color(0xFFF5F5F7),
+        body: CustomScrollView(
+          slivers: [
+            SliverAppBar(
+              expandedHeight: 120,
+              floating: false,
+              pinned: true,
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              automaticallyImplyLeading: false,
+              flexibleSpace: FlexibleSpaceBar(
+                background: Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Color(0xFF0a7561),
+                        Color(0xFF155a4d),
+                        Color(0xFF1a9d6f),
+                      ],
+                      stops: [0.0, 0.5, 1.0],
+                    ),
+                    borderRadius: const BorderRadius.only(
+                      bottomLeft: Radius.circular(28),
+                      bottomRight: Radius.circular(28),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Color(0xFF1a7561).withValues(alpha: 0.3),
+                        blurRadius: 16,
+                        spreadRadius: 2,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                        child: Text(
+                          'Profile',
+                          style: TextStyle(
+                            fontSize: 28,
+                            fontWeight: FontWeight.w900,
+                            color: Colors.white,
+                            letterSpacing: -0.5,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            SliverFillRemaining(
+              child: Center(child: Text('Please sign in')),
+            ),
+          ],
+        ),
       );
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Profile'),
-        backgroundColor: Colors.green,
-        foregroundColor: Colors.white,
-        automaticallyImplyLeading: false,
-      ),
+      backgroundColor: const Color(0xFFF5F5F7),
       body: StreamBuilder<DocumentSnapshot>(
         stream: _db.collection('providers').doc(user.uid).snapshots(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(
+                child: CircularProgressIndicator(color: Color(0xFF0a7561)));
           }
 
           final data = snapshot.data?.data() as Map<String, dynamic>? ?? {};
-          
+
           // Load saved preferences
           _pushNotifications = data['push_notifications'] ?? true;
           _selectedLanguage = data['language'] ?? 'eng';
-          
-          return SingleChildScrollView(
-            child: Column(
-              children: [
-                // Profile Header
-                _buildProfileHeader(data),
-                
-                const SizedBox(height: 16),
-                
-                // Personal Information Section
-                _buildPersonalInfo(user.uid, data),
-                
-                const SizedBox(height: 16),
-                
-                // Settings Section
-                _buildSettings(user.uid, data),
-                
-                const SizedBox(height: 16),
-                
-                // Help & Support Section
-                _buildHelpSupport(),
-                
-                const SizedBox(height: 24),
-                
-                // Logout Button
-                _buildLogoutButton(),
-                
-                const SizedBox(height: 32),
-              ],
-            ),
+
+          final fullName = data['full_name'] ?? 'Provider';
+          final email = data['email'] ?? '';
+
+          return CustomScrollView(
+            slivers: [
+              // Modern App Bar with Profile Header
+              SliverAppBar(
+                expandedHeight: 220,
+                floating: false,
+                pinned: true,
+                backgroundColor: Colors.transparent,
+                elevation: 0,
+                automaticallyImplyLeading: false,
+                flexibleSpace: FlexibleSpaceBar(
+                  background: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Color(0xFF0a7561),
+                          Color(0xFF155a4d),
+                          Color(0xFF1a9d6f),
+                        ],
+                        stops: [0.0, 0.5, 1.0],
+                      ),
+                      borderRadius: const BorderRadius.only(
+                        bottomLeft: Radius.circular(28),
+                        bottomRight: Radius.circular(28),
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Color(0xFF1a7561).withValues(alpha: 0.3),
+                          blurRadius: 16,
+                          spreadRadius: 2,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        // Profile Avatar
+                        Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.5),
+                                width: 3),
+                          ),
+                          child: CircleAvatar(
+                            radius: 45,
+                            backgroundColor: Colors.white,
+                            child: Text(
+                              fullName.isNotEmpty
+                                  ? fullName[0].toUpperCase()
+                                  : 'P',
+                              style: TextStyle(
+                                fontSize: 36,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF0a7561),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          fullName,
+                          style: const TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          email,
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Colors.white.withValues(alpha: 0.8),
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+
+              // Content
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    children: [
+                      // Personal Information Section
+                      _buildPersonalInfo(user.uid, data),
+
+                      const SizedBox(height: 16),
+
+                      // Settings Section
+                      _buildSettings(user.uid, data),
+
+                      const SizedBox(height: 16),
+
+                      // Help & Support Section
+                      _buildHelpSupport(),
+
+                      const SizedBox(height: 24),
+
+                      // Logout Button
+                      _buildLogoutButton(),
+
+                      const SizedBox(height: 32),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           );
         },
       ),
@@ -156,167 +304,270 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
     }
 
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      child: Card(
-        elevation: 2,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Column(
-          children: [
-            // Section Header
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.green[50],
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(12),
-                  topRight: Radius.circular(12),
-                ),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.1),
+            spreadRadius: 1,
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          // Section Header
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Color(0xFF0a7561).withOpacity(0.1),
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(16),
+                topRight: Radius.circular(16),
               ),
-              child: Row(
-                children: [
-                  Icon(Icons.person, color: Colors.green[700]),
-                  const SizedBox(width: 12),
-                  const Text(
-                    'Personal Information',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Color(0xFF0a7561).withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(10),
                   ),
-                ],
-              ),
-            ),
-            // Name - Editable
-            ListTile(
-              leading: const Icon(Icons.badge, color: Colors.blue),
-              title: const Text('Name'),
-              subtitle: Text(fullName.isEmpty ? 'Not provided' : fullName),
-              trailing: IconButton(
-                icon: const Icon(Icons.edit, size: 20),
-                onPressed: () => _editName(uid, fullName),
-              ),
-            ),
-            const Divider(height: 1),
-            // Email - Read only
-            ListTile(
-              leading: const Icon(Icons.email, color: Colors.blue),
-              title: const Text('Email'),
-              subtitle: Text(email.isEmpty ? 'Not provided' : email),
-            ),
-            const Divider(height: 1),
-            // Phone - Editable
-            ListTile(
-              leading: const Icon(Icons.phone, color: Colors.blue),
-              title: const Text('Phone Number'),
-              subtitle: Text(phone.isEmpty ? 'Not provided' : phone),
-              trailing: IconButton(
-                icon: const Icon(Icons.edit, size: 20),
-                onPressed: () => _editPhone(uid, phone),
-              ),
-            ),
-            const Divider(height: 1),
-            // Location
-            ListTile(
-              leading: const Icon(Icons.location_on, color: Colors.blue),
-              title: const Text('Location'),
-              subtitle: Text(location.isEmpty ? 'Not set' : location),
-              trailing: ElevatedButton.icon(
-                icon: const Icon(Icons.store, size: 18),
-                label: const Text('Update Shop'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  child: Icon(Icons.person, color: Color(0xFF0a7561), size: 20),
                 ),
-                onPressed: () => _updateLocationWithGPS(uid),
-              ),
+                const SizedBox(width: 12),
+                const Text(
+                  'Personal Information',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
             ),
-            const Divider(height: 1),
-            // Working Hours
-            ListTile(
-              leading: const Icon(Icons.access_time, color: Colors.blue),
-              title: const Text('Working Hours'),
-              subtitle: Text(_formatWorkingHours(data['starting_hour'], data['closing_hour'])),
-              trailing: IconButton(
-                icon: const Icon(Icons.edit, size: 20),
-                onPressed: () => _editWorkingHours(uid, data['starting_hour'] ?? 9, data['closing_hour'] ?? 18),
+          ),
+          // Name - Editable
+          ListTile(
+            leading: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.blue.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
               ),
+              child: const Icon(Icons.badge, color: Colors.blue, size: 20),
             ),
-          ],
-        ),
+            title: const Text('Name',
+                style: TextStyle(fontWeight: FontWeight.w500)),
+            subtitle: Text(fullName.isEmpty ? 'Not provided' : fullName),
+            trailing: IconButton(
+              icon: Icon(Icons.edit, size: 20, color: Color(0xFF0a7561)),
+              onPressed: () => _editName(uid, fullName),
+            ),
+          ),
+          Divider(height: 1, indent: 70, color: Colors.grey.withOpacity(0.2)),
+          // Email - Read only
+          ListTile(
+            leading: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.purple.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(Icons.email, color: Colors.purple, size: 20),
+            ),
+            title: const Text('Email',
+                style: TextStyle(fontWeight: FontWeight.w500)),
+            subtitle: Text(email.isEmpty ? 'Not provided' : email),
+          ),
+          Divider(height: 1, indent: 70, color: Colors.grey.withOpacity(0.2)),
+          // Phone - Editable
+          ListTile(
+            leading: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.green.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(Icons.phone, color: Colors.green, size: 20),
+            ),
+            title: const Text('Phone Number',
+                style: TextStyle(fontWeight: FontWeight.w500)),
+            subtitle: Text(phone.isEmpty ? 'Not provided' : phone),
+            trailing: IconButton(
+              icon: Icon(Icons.edit, size: 20, color: Color(0xFF0a7561)),
+              onPressed: () => _editPhone(uid, phone),
+            ),
+          ),
+          Divider(height: 1, indent: 70, color: Colors.grey.withOpacity(0.2)),
+          // Location
+          ListTile(
+            leading: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.orange.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child:
+                  const Icon(Icons.location_on, color: Colors.orange, size: 20),
+            ),
+            title: const Text('Location',
+                style: TextStyle(fontWeight: FontWeight.w500)),
+            subtitle: Text(location.isEmpty ? 'Not set' : location),
+            trailing: ElevatedButton.icon(
+              icon: const Icon(Icons.store, size: 16),
+              label: const Text('Update'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Color(0xFF0a7561),
+                foregroundColor: Colors.white,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                ),
+              ),
+              onPressed: () => _updateLocationWithGPS(uid),
+            ),
+          ),
+          Divider(height: 1, indent: 70, color: Colors.grey.withOpacity(0.2)),
+          // Working Hours
+          ListTile(
+            leading: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.teal.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child:
+                  const Icon(Icons.access_time, color: Colors.teal, size: 20),
+            ),
+            title: const Text('Working Hours',
+                style: TextStyle(fontWeight: FontWeight.w500)),
+            subtitle: Text(_formatWorkingHours(
+                data['starting_hour'], data['closing_hour'])),
+            trailing: IconButton(
+              icon: Icon(Icons.edit, size: 20, color: Color(0xFF0a7561)),
+              onPressed: () => _editWorkingHours(
+                  uid, data['starting_hour'] ?? 9, data['closing_hour'] ?? 18),
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
       ),
     );
   }
 
   Widget _buildSettings(String uid, Map<String, dynamic> data) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      child: Card(
-        elevation: 2,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Column(
-          children: [
-            // Section Header
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.orange[50],
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(12),
-                  topRight: Radius.circular(12),
-                ),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.1),
+            spreadRadius: 1,
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          // Section Header
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.orange.withOpacity(0.1),
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(16),
+                topRight: Radius.circular(16),
               ),
-              child: Row(
-                children: [
-                  Icon(Icons.settings, color: Colors.orange[700]),
-                  const SizedBox(width: 12),
-                  const Text(
-                    'Settings',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.orange.withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(10),
                   ),
-                ],
+                  child:
+                      Icon(Icons.settings, color: Colors.orange[700], size: 20),
+                ),
+                const SizedBox(width: 12),
+                const Text(
+                  'Settings',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          // Push Notifications
+          SwitchListTile(
+            secondary: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.purple.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
               ),
+              child: const Icon(Icons.notifications,
+                  color: Colors.purple, size: 20),
             ),
-            // Push Notifications
-            SwitchListTile(
-              secondary: const Icon(Icons.notifications, color: Colors.purple),
-              title: const Text('Push Notifications'),
-              subtitle: const Text('Receive booking updates'),
-              value: _pushNotifications,
-              onChanged: (value) async {
-                setState(() {
-                  _pushNotifications = value;
-                });
-                await _db.collection('providers').doc(uid).update({
-                  'push_notifications': value,
-                });
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        value ? 'Notifications enabled' : 'Notifications disabled',
-                      ),
+            title: const Text('Push Notifications',
+                style: TextStyle(fontWeight: FontWeight.w500)),
+            subtitle: const Text('Receive booking updates'),
+            value: _pushNotifications,
+            activeColor: Color(0xFF0a7561),
+            onChanged: (value) async {
+              setState(() {
+                _pushNotifications = value;
+              });
+              await _db.collection('providers').doc(uid).update({
+                'push_notifications': value,
+              });
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      value
+                          ? 'Notifications enabled'
+                          : 'Notifications disabled',
                     ),
-                  );
-                }
-              },
+                    backgroundColor: Color(0xFF0a7561),
+                  ),
+                );
+              }
+            },
+          ),
+          Divider(height: 1, indent: 70, color: Colors.grey.withOpacity(0.2)),
+          // Language
+          ListTile(
+            leading: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.indigo.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(Icons.language, color: Colors.indigo, size: 20),
             ),
-            const Divider(height: 1),
-            // Language
-            ListTile(
-              leading: const Icon(Icons.language, color: Colors.purple),
-              title: const Text('Language'),
-              subtitle: Text(_selectedLanguage == 'eng' ? 'English' : 'Français'),
-              trailing: DropdownButton<String>(
+            title: const Text('Language',
+                style: TextStyle(fontWeight: FontWeight.w500)),
+            subtitle: Text(_selectedLanguage == 'eng' ? 'English' : 'Français'),
+            trailing: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: Color(0xFF0a7561).withOpacity(0.1),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: DropdownButton<String>(
                 value: _selectedLanguage,
                 underline: const SizedBox(),
+                icon: Icon(Icons.keyboard_arrow_down, color: Color(0xFF0a7561)),
                 items: const [
                   DropdownMenuItem(value: 'eng', child: Text('English')),
                   DropdownMenuItem(value: 'fr', child: Text('Français')),
@@ -331,114 +582,185 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
                     });
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Language updated')),
+                        SnackBar(
+                          content: Text('Language updated'),
+                          backgroundColor: Color(0xFF0a7561),
+                        ),
                       );
                     }
                   }
                 },
               ),
             ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 8),
+        ],
       ),
     );
   }
 
   Widget _buildHelpSupport() {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      child: Card(
-        elevation: 2,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Column(
-          children: [
-            // Section Header
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.blue[50],
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(12),
-                  topRight: Radius.circular(12),
-                ),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.1),
+            spreadRadius: 1,
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          // Section Header
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.blue.withOpacity(0.1),
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(16),
+                topRight: Radius.circular(16),
               ),
-              child: Row(
-                children: [
-                  Icon(Icons.help, color: Colors.blue[700]),
-                  const SizedBox(width: 12),
-                  const Text(
-                    'Help & Support',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.blue.withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(10),
                   ),
-                ],
+                  child: Icon(Icons.help, color: Colors.blue[700], size: 20),
+                ),
+                const SizedBox(width: 12),
+                const Text(
+                  'Help & Support',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          // FAQ
+          ListTile(
+            leading: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.teal.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
               ),
+              child: const Icon(Icons.question_answer,
+                  color: Colors.teal, size: 20),
             ),
-            // FAQ
-            ListTile(
-              leading: const Icon(Icons.question_answer, color: Colors.teal),
-              title: const Text('FAQ'),
-              subtitle: const Text('Frequently asked questions'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => _showFAQ(),
+            title: const Text('FAQ',
+                style: TextStyle(fontWeight: FontWeight.w500)),
+            subtitle: const Text('Frequently asked questions'),
+            trailing: Icon(Icons.chevron_right, color: Colors.grey[400]),
+            onTap: () => _showFAQ(),
+          ),
+          Divider(height: 1, indent: 70, color: Colors.grey.withOpacity(0.2)),
+          // Contact Support
+          ListTile(
+            leading: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.cyan.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child:
+                  const Icon(Icons.support_agent, color: Colors.cyan, size: 20),
             ),
-            const Divider(height: 1),
-            // Contact Support
-            ListTile(
-              leading: const Icon(Icons.support_agent, color: Colors.teal),
-              title: const Text('Contact Support'),
-              subtitle: const Text('Get help from our team'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => _showContactSupport(),
+            title: const Text('Contact Support',
+                style: TextStyle(fontWeight: FontWeight.w500)),
+            subtitle: const Text('Get help from our team'),
+            trailing: Icon(Icons.chevron_right, color: Colors.grey[400]),
+            onTap: () => _showContactSupport(),
+          ),
+          Divider(height: 1, indent: 70, color: Colors.grey.withOpacity(0.2)),
+          // Privacy Policy
+          ListTile(
+            leading: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.deepPurple.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(Icons.privacy_tip,
+                  color: Colors.deepPurple, size: 20),
             ),
-            const Divider(height: 1),
-            // Privacy Policy
-            ListTile(
-              leading: const Icon(Icons.privacy_tip, color: Colors.teal),
-              title: const Text('Privacy Policy'),
-              subtitle: const Text('How we handle your data'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => _showPrivacyPolicy(),
+            title: const Text('Privacy Policy',
+                style: TextStyle(fontWeight: FontWeight.w500)),
+            subtitle: const Text('How we handle your data'),
+            trailing: Icon(Icons.chevron_right, color: Colors.grey[400]),
+            onTap: () => _showPrivacyPolicy(),
+          ),
+          Divider(height: 1, indent: 70, color: Colors.grey.withOpacity(0.2)),
+          // Terms of Service
+          ListTile(
+            leading: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.amber.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child:
+                  const Icon(Icons.description, color: Colors.amber, size: 20),
             ),
-            const Divider(height: 1),
-            // Terms of Service
-            ListTile(
-              leading: const Icon(Icons.description, color: Colors.teal),
-              title: const Text('Terms of Service'),
-              subtitle: const Text('Our terms and conditions'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => _showTermsOfService(),
-            ),
-          ],
-        ),
+            title: const Text('Terms of Service',
+                style: TextStyle(fontWeight: FontWeight.w500)),
+            subtitle: const Text('Our terms and conditions'),
+            trailing: Icon(Icons.chevron_right, color: Colors.grey[400]),
+            onTap: () => _showTermsOfService(),
+          ),
+          const SizedBox(height: 8),
+        ],
       ),
     );
   }
 
   Widget _buildLogoutButton() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+    return Container(
+      width: double.infinity,
       child: ElevatedButton.icon(
         onPressed: () async {
           final confirm = await showDialog<bool>(
             context: context,
             builder: (context) => AlertDialog(
-              title: const Text('Logout'),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16)),
+              title: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Colors.red.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(Icons.logout, color: Colors.red, size: 20),
+                  ),
+                  const SizedBox(width: 12),
+                  const Text('Logout'),
+                ],
+              ),
               content: const Text('Are you sure you want to logout?'),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context, false),
-                  child: const Text('Cancel'),
+                  child:
+                      Text('Cancel', style: TextStyle(color: Colors.grey[600])),
                 ),
                 ElevatedButton(
                   onPressed: () => Navigator.pop(context, true),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.red,
                     foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10)),
                   ),
                   child: const Text('Logout'),
                 ),
@@ -452,14 +774,16 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
           }
         },
         icon: const Icon(Icons.logout),
-        label: const Text('Logout'),
+        label: const Text('Logout',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
         style: ElevatedButton.styleFrom(
           backgroundColor: Colors.red,
           foregroundColor: Colors.white,
-          minimumSize: const Size(double.infinity, 50),
+          minimumSize: const Size(double.infinity, 54),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(16),
           ),
+          elevation: 2,
         ),
       ),
     );
@@ -555,7 +879,8 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
     );
   }
 
-  void _editWorkingHours(String uid, int currentStartingHour, int currentClosingHour) {
+  void _editWorkingHours(
+      String uid, int currentStartingHour, int currentClosingHour) {
     int startingHour = currentStartingHour;
     int closingHour = currentClosingHour;
 
@@ -609,7 +934,8 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
                   } else {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
-                        content: Text('Closing hour must be after starting hour'),
+                        content:
+                            Text('Closing hour must be after starting hour'),
                         duration: Duration(seconds: 2),
                       ),
                     );
@@ -676,13 +1002,14 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
           return;
         }
       }
-      
+
       if (permission == LocationPermission.deniedForever) {
         if (mounted) {
           Navigator.pop(context);
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Location permission permanently denied. Please enable in settings.'),
+              content: Text(
+                  'Location permission permanently denied. Please enable in settings.'),
               backgroundColor: Colors.red,
               duration: Duration(seconds: 4),
             ),
@@ -695,12 +1022,12 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
       Position position = await Geolocator.getCurrentPosition(
         desiredAccuracy: LocationAccuracy.high,
       );
-      
+
       // Close loading dialog
       if (mounted) {
         Navigator.pop(context);
       }
-      
+
       // Show confirmation dialog with location details
       if (mounted) {
         _showLocationConfirmationDialog(uid, position);
@@ -717,7 +1044,7 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
       }
     }
   }
-  
+
   void _showLocationConfirmationDialog(String uid, Position position) {
     showDialog(
       context: context,
@@ -826,7 +1153,7 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
             ),
             onPressed: () async {
               Navigator.pop(context);
-              
+
               // Show saving indicator
               showDialog(
                 context: context,
@@ -835,14 +1162,14 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
                   child: CircularProgressIndicator(),
                 ),
               );
-              
+
               try {
                 // Update Firestore with GPS coordinates as GeoPoint
                 await _db.collection('providers').doc(uid).update({
                   'location': GeoPoint(position.latitude, position.longitude),
                   'last_location_update': FieldValue.serverTimestamp(),
                 });
-                
+
                 if (mounted) {
                   Navigator.pop(context);
                   ScaffoldMessenger.of(context).showSnackBar(

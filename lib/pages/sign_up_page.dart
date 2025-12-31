@@ -386,18 +386,39 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
+    // Color scheme based on user type
+    List<Color> gradientColors = userType == 'client'
+        ? [
+            Color(0xFF1a1a3e),
+            Color(0xFF16213e),
+            Color(0xFF0f3460),
+            Color(0xFF533483),
+          ]
+        : [
+            Color(0xFF0a2e1f),
+            Color(0xFF0f3d2a),
+            Color(0xFF155a4d),
+            Color(0xFF1a7561),
+          ];
+
+    // Button gradient colors (darker shade)
+    List<Color> buttonGradientColors = userType == 'client'
+        ? [
+            Color(0xFF0f3460),
+            Color(0xFF533483),
+          ]
+        : [
+            Color(0xFF0d4a3a),
+            Color(0xFF1a7561),
+          ];
+
     return Scaffold(
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFF1a1a3e),
-              Color(0xFF16213e),
-              Color(0xFF0f3460),
-              Color(0xFF533483),
-            ],
+            colors: gradientColors,
             stops: [0.0, 0.3, 0.6, 1.0],
           ),
         ),
@@ -1247,6 +1268,7 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
                             _HoverButton(
                               onPressed: isGettingLocation ? null : _getShopLocation,
                               isLoading: isGettingLocation,
+                              gradientColors: buttonGradientColors,
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
@@ -1285,6 +1307,7 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
                     _HoverButton(
                       onPressed: isLoading ? null : _handleSignUp,
                       isLoading: isLoading,
+                      gradientColors: buttonGradientColors,
                       child: isLoading
                           ? SizedBox(
                               width: 24,
@@ -1361,11 +1384,13 @@ class _HoverButton extends StatefulWidget {
   final VoidCallback? onPressed;
   final Widget child;
   final bool isLoading;
+  final List<Color>? gradientColors;
 
   const _HoverButton({
     required this.onPressed,
     required this.child,
     this.isLoading = false,
+    this.gradientColors,
   });
 
   @override
@@ -1423,7 +1448,7 @@ class _HoverButtonState extends State<_HoverButton>
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(18),
                 gradient: LinearGradient(
-                  colors: [
+                  colors: widget.gradientColors ?? [
                     Color(0xFF0f3460),
                     Color(0xFF533483),
                   ],

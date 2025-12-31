@@ -7,50 +7,40 @@ class WelcomePage extends StatefulWidget {
 }
 
 class _WelcomePageState extends State<WelcomePage> with TickerProviderStateMixin {
-  late AnimationController _rotationController;
+  late AnimationController _floatController;
   late AnimationController _buttonController;
   late Animation<double> _buttonScaleAnimation;
   late AnimationController _pageTransitionController;
   late Animation<double> _pageOpacity;
-  late Animation<Offset> _pageSlide;
 
-  final List<CategoryCard> categories = [
-    CategoryCard(
-      title: 'Hair Styling',
-      imagePath: 'assets/images/hair_styling.jpg',
-    ),
-    CategoryCard(
-      title: 'Spa & Wellness',
-      imagePath: 'pictures/spa.jpg',
-    ),
-    CategoryCard(
-      title: 'Nail Care',
-      imagePath: 'pictures/nail.jpg',
-    ),
-    CategoryCard(
-      title: 'Makeup',
-      imagePath: 'pictures/makeup.jpg',
-    ),
+  final List<String> cardImages = [
+    'pictures/hair_styling.jpg',
+    'pictures/spa.jpg',
+    'pictures/nail.jpg',
+    'pictures/makeup.jpg',
+    'pictures/logo.jpg',
+    'pictures/hair_styling.jpg',
+    'pictures/spa.jpg',
+    'pictures/nail.jpg',
   ];
 
   @override
   void initState() {
     super.initState();
-    _rotationController = AnimationController(
-      duration: Duration(seconds: 20),
-      vsync: this,
-    )..repeat();
-    
-    _buttonController = AnimationController(
-      duration: Duration(milliseconds: 800),
+    _floatController = AnimationController(
+      duration: Duration(seconds: 3),
       vsync: this,
     )..repeat(reverse: true);
     
-    _buttonScaleAnimation = Tween<double>(begin: 1.0, end: 1.05).animate(
+    _buttonController = AnimationController(
+      duration: Duration(milliseconds: 1500),
+      vsync: this,
+    )..repeat(reverse: true);
+    
+    _buttonScaleAnimation = Tween<double>(begin: 1.0, end: 1.03).animate(
       CurvedAnimation(parent: _buttonController, curve: Curves.easeInOut),
     );
     
-    // Page transition animation
     _pageTransitionController = AnimationController(
       duration: Duration(milliseconds: 1200),
       vsync: this,
@@ -60,16 +50,12 @@ class _WelcomePageState extends State<WelcomePage> with TickerProviderStateMixin
       CurvedAnimation(parent: _pageTransitionController, curve: Curves.easeIn),
     );
     
-    _pageSlide = Tween<Offset>(begin: Offset(0, 0.3), end: Offset.zero).animate(
-      CurvedAnimation(parent: _pageTransitionController, curve: Curves.easeOut),
-    );
-    
     _pageTransitionController.forward();
   }
 
   @override
   void dispose() {
-    _rotationController.dispose();
+    _floatController.dispose();
     _buttonController.dispose();
     _pageTransitionController.dispose();
     super.dispose();
@@ -77,6 +63,8 @@ class _WelcomePageState extends State<WelcomePage> with TickerProviderStateMixin
 
   @override
   Widget build(BuildContext context) {
+    final screenSize = MediaQuery.of(context).size;
+    
     return Scaffold(
       body: Container(
         decoration: BoxDecoration(
@@ -84,252 +72,270 @@ class _WelcomePageState extends State<WelcomePage> with TickerProviderStateMixin
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
+              Color(0xFF0a0a1a),
+              Color(0xFF12122a),
               Color(0xFF1a1a3e),
-              Color(0xFF16213e),
-              Color(0xFF0f3460),
-              Color(0xFF533483),
+              Color(0xFF251a4a),
             ],
             stops: [0.0, 0.3, 0.6, 1.0],
           ),
         ),
         child: FadeTransition(
           opacity: _pageOpacity,
-          child: SlideTransition(
-            position: _pageSlide,
-            child: SafeArea(
-              child: Column(
+          child: Stack(
             children: [
-              // Logo at top
-              Padding(
-                padding: EdgeInsets.only(top: 20),
-                child: Container(
-                  width: 120,
-                  height: 120,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(30),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(30),
-                    child: Image.asset(
-                      'pictures/logo.jpg',
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                ),
-              ),
-
-              SizedBox(height: 20),
-
-              // Title and subtitle
-              Column(
-                children: [
-                  Text(
-                    'Welcome to Glow',
-                    style: TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.w900,
-                      color: Colors.white,
-                      letterSpacing: 1,
-                    ),
-                  ),
-                  SizedBox(height: 8),
-                  Text(
-                    'Your beauty & wellness companion',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.white70,
-                      fontWeight: FontWeight.w300,
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-                ],
-              ),
-
-              SizedBox(height: 25),
-
-              // Rotating circular grid of images
-              Expanded(
-                child: AnimatedBuilder(
-                  animation: _rotationController,
-                  builder: (context, child) {
-                    return Center(
-                      child: SizedBox(
-                        width: 350,
-                        height: 350,
-                        child: Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            for (int i = 0; i < categories.length; i++)
-                              _buildRotatingImageCard(i),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-
-              // Get Started Button
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 25, vertical: 20),
-                child: SizedBox(
-                  width: double.infinity,
-                  height: 60,
-                  child: ScaleTransition(
-                    scale: _buttonScaleAnimation,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(30),
-                        border: Border.all(
-                          color: Colors.white,
-                          width: 2,
-                        ),
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [
-                            Color(0xFF0f3460),
-                            Color(0xFF533483),
-                          ],
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Color(0xFF533483).withOpacity(0.6),
-                            blurRadius: 25,
-                            spreadRadius: 4,
-                            offset: Offset(0, 12),
+              // Diagonal floating cards background
+              _buildDiagonalCards(screenSize),
+              
+              // Main content
+              SafeArea(
+                child: Column(
+                  children: [
+                    Spacer(flex: 18),
+                    
+                    // Main text content
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 30),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Explore,',
+                            style: TextStyle(
+                              fontSize: 44,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.white,
+                              height: 1.1,
+                              letterSpacing: -0.5,
+                            ),
                           ),
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.3),
-                            blurRadius: 15,
-                            spreadRadius: 2,
+                          Text(
+                            'discover,',
+                            style: TextStyle(
+                              fontSize: 44,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.white,
+                              height: 1.1,
+                              letterSpacing: -0.5,
+                            ),
+                          ),
+                          Row(
+                            children: [
+                              Text(
+                                'book ',
+                                style: TextStyle(
+                                  fontSize: 44,
+                                  fontWeight: FontWeight.w500,
+                                  color: Colors.white,
+                                  height: 1.1,
+                                  letterSpacing: -0.5,
+                                ),
+                              ),
+                              ShaderMask(
+                                shaderCallback: (bounds) => LinearGradient(
+                                  colors: [
+                                    Color(0xFF8B5CF6),
+                                    Color(0xFFD946EF),
+                                    Color(0xFFF472B6),
+                                  ],
+                                ).createShader(bounds),
+                                child: Text(
+                                  'Glow',
+                                  style: TextStyle(
+                                    fontSize: 44,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white,
+                                    height: 1.1,
+                                    letterSpacing: -0.5,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          
+                          SizedBox(height: 24),
+                          
+                          // Description text
+                          Text(
+                            'Find the best beauty professionals\nnear you. Book appointments with\ntop-rated salons and spas.',
+                            style: TextStyle(
+                              fontSize: 15,
+                              color: Colors.white.withOpacity(0.6),
+                              fontWeight: FontWeight.w400,
+                              height: 1.6,
+                              letterSpacing: 0.3,
+                            ),
                           ),
                         ],
                       ),
-                      child: ElevatedButton(
-                        onPressed: () {
-                          Navigator.pushNamed(context, '/user-type');
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.transparent,
-                          shadowColor: Colors.transparent,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(30),
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              'Get Started',
-                              style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w800,
-                                color: Colors.white,
-                                letterSpacing: 1.5,
+                    ),
+                    
+                    Spacer(flex: 1),
+                    
+                    // Get Started Button
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 40, vertical: 40),
+                      child: ScaleTransition(
+                        scale: _buttonScaleAnimation,
+                        child: GestureDetector(
+                          onTap: () {
+                            Navigator.pushNamed(context, '/user-type');
+                          },
+                          child: Container(
+                            width: double.infinity,
+                            height: 52,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(26),
+                              gradient: LinearGradient(
+                                colors: [
+                                  Color(0xFF6366F1),
+                                  Color(0xFF8B5CF6),
+                                ],
+                              ),
+                              border: Border.all(
+                                color: Colors.white.withOpacity(0.2),
+                                width: 1,
                               ),
                             ),
-                            SizedBox(width: 12),
-                            Icon(
-                              Icons.arrow_forward,
-                              color: Colors.white,
-                              size: 24,
+                            child: Row(
+                              children: [
+                                // Arrow circle
+                                Container(
+                                  margin: EdgeInsets.all(4),
+                                  width: 44,
+                                  height: 44,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: Color(0xFF1e1e3f),
+                                  ),
+                                  child: Icon(
+                                    Icons.arrow_forward,
+                                    color: Colors.white,
+                                    size: 20,
+                                  ),
+                                ),
+                                
+                                Expanded(
+                                  child: Center(
+                                    child: Text(
+                                      'Get started',
+                                      style: TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.white,
+                                        letterSpacing: 0.5,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                
+                                SizedBox(width: 54), // Balance the arrow on the left
+                              ],
                             ),
-                          ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
+                  ],
                 ),
               ),
-
             ],
-          ),
-            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _buildRotatingImageCard(int index) {
-    // Calculate angle for each image (0°, 90°, 180°, 270°)
-    final baseAngle = (index / 4) * 2 * math.pi;
-    final rotationValue = _rotationController.value * 2 * math.pi;
-    final angle = baseAngle + rotationValue;
-
-    // Calculate position in a square formation
-    final radius = 140.0; // Distance from center
-    final x = radius * math.cos(angle);
-    final y = radius * math.sin(angle);
-
-    return Transform.translate(
-      offset: Offset(x, y),
-      child: Container(
-        width: 150,
-        height: 150,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.4),
-              blurRadius: 15,
-              spreadRadius: 2,
+  Widget _buildDiagonalCards(Size screenSize) {
+    return AnimatedBuilder(
+      animation: _floatController,
+      builder: (context, child) {
+        final floatOffset = _floatController.value * 8;
+        
+        return Opacity(
+          opacity: 0.6, // Make cards appear more in background
+          child: Transform.rotate(
+            angle: -0.55, // More inclined to the right
+            child: Transform.translate(
+              offset: Offset(160, -280 + floatOffset),
+              child: SizedBox(
+                width: screenSize.width * 2,
+                height: screenSize.height * 1.8,
+                child: Wrap(
+                  spacing: 14,
+                  runSpacing: 14,
+                  children: List.generate(24, (index) {
+                    return _buildFloatingCard(index, screenSize);
+                  }),
+                ),
+              ),
             ),
-          ],
-        ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildFloatingCard(int index, Size screenSize) {
+    final imageIndex = index % cardImages.length;
+    final column = index % 3; // 0, 1, 2 for left, center, right
+    
+    // Gradient shadow: less on left, more on right
+    final shadowOpacity = 0.15 + (column * 0.15); // 0.15, 0.30, 0.45
+    final blurRadius = 8.0 + (column * 8.0); // 8, 16, 24
+    
+    return Container(
+      width: (screenSize.width - 80) / 3,
+      height: ((screenSize.width - 80) / 3) * 1.4,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(shadowOpacity),
+            blurRadius: blurRadius,
+            spreadRadius: 1,
+            offset: Offset(column * 3.0, column * 2.0), // Shadow offset increases to the right
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
         child: Stack(
           fit: StackFit.expand,
           children: [
-            // Image
-            ClipRRect(
-              borderRadius: BorderRadius.circular(20),
-              child: Image.asset(
-                categories[index].imagePath,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return Container(
-                    color: Colors.grey[400],
-                    child: Icon(
-                      Icons.image,
-                      size: 60,
-                      color: Colors.grey[600],
+            Image.asset(
+              cardImages[imageIndex],
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) {
+                return Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Color(0xFF2a2a5a),
+                        Color(0xFF3a2a6a),
+                      ],
                     ),
-                  );
-                },
-              ),
+                  ),
+                  child: Icon(
+                    Icons.spa,
+                    size: 40,
+                    color: Colors.white24,
+                  ),
+                );
+              },
             ),
-
-            // Dark overlay
+            // Dark overlay for better visibility of text
             Container(
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
                     Colors.black.withOpacity(0.1),
-                    Colors.black.withOpacity(0.5),
+                    Colors.black.withOpacity(0.4),
                   ],
-                ),
-              ),
-            ),
-
-            // Title at bottom
-            Positioned(
-              bottom: 15,
-              left: 0,
-              right: 0,
-              child: Center(
-                child: Text(
-                  categories[index].title,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
-                    letterSpacing: 0.5,
-                  ),
                 ),
               ),
             ),

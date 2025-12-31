@@ -268,9 +268,13 @@ class _HoverableCardState extends State<_HoverableCard>
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      Color(0xFF0f3460),
-                      Color(0xFF533483),
+                      Color(0xFF0a2540),
+                      Color(0xFF3d1f6d),
                     ],
+                  ),
+                  border: Border.all(
+                    color: Colors.white.withOpacity(0.3),
+                    width: 2,
                   ),
                 ),
                 child: Padding(
