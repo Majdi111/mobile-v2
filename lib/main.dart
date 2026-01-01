@@ -1,8 +1,4 @@
 import 'package:flutter/material.dart';
-import 'dart:async';
-import 'controllers/notification_controller.dart';
-
-import 'pages/bootstrap_page.dart';
 
 // Import all pages
 import 'pages/splash_page.dart';
@@ -19,26 +15,7 @@ import 'pages/create_booking_page.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  // Don't await Firebase initialization here.
-  // If initialization hangs/crashes on Android, the app can get stuck on the
-  // native Flutter logo because Flutter never produces the first frame.
-  // Bootstrapping inside Flutter ensures we render immediately and can surface
-  // any startup error to the user.
   runApp(const GlowApp());
-}
-
-// Background task to check for upcoming bookings every 10 minutes
-void _startNotificationChecker() {
-  final notificationController = NotificationController();
-
-  // Run immediately on start
-  notificationController.checkUpcomingBookings();
-
-  // Then run every 10 minutes
-  Timer.periodic(const Duration(minutes: 10), (timer) {
-    notificationController.checkUpcomingBookings();
-  });
 }
 
 class GlowApp extends StatelessWidget {
@@ -56,9 +33,8 @@ class GlowApp extends StatelessWidget {
         ),
         fontFamily: 'Poppins',
       ),
-      initialRoute: '/bootstrap',
+      initialRoute: '/splash',
       routes: {
-        '/bootstrap': (context) => BootstrapPage(onStartNotifications: _startNotificationChecker),
         '/splash': (context) => SplashPage(),
         '/welcome': (context) => WelcomePage(),
         '/user-type': (context) => UserTypePage(),

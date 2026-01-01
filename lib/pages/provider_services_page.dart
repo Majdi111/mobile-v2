@@ -36,9 +36,10 @@ class _ProviderServicesPageState extends State<ProviderServicesPage> {
           SliverAppBar(
             expandedHeight: 120,
             floating: false,
-            pinned: true,
+            pinned: false,
             backgroundColor: Colors.transparent,
             elevation: 0,
+            automaticallyImplyLeading: false,
             flexibleSpace: FlexibleSpaceBar(
               background: Container(
                 decoration: BoxDecoration(
@@ -197,7 +198,7 @@ class _ProviderServicesPageState extends State<ProviderServicesPage> {
                             ),
                           ),
                         ),
-                        const SizedBox(height: 40),
+                        const SizedBox(height: 120),
                       ],
                     );
                   }
@@ -215,7 +216,7 @@ class _ProviderServicesPageState extends State<ProviderServicesPage> {
                           return _buildServiceCard(doc.id, data);
                         },
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 120),
                     ],
                   );
                 },
@@ -224,17 +225,20 @@ class _ProviderServicesPageState extends State<ProviderServicesPage> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () async {
-          await Navigator.pushNamed(context, '/add-service');
-          setState(() {});
-        },
-        backgroundColor: Colors.green,
-        icon: const Icon(Icons.add),
-        label: const Text('Add Service'),
-        elevation: 6,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.only(bottom: 100),
+        child: FloatingActionButton.extended(
+          onPressed: () async {
+            await Navigator.pushNamed(context, '/add-service');
+            setState(() {});
+          },
+          backgroundColor: Colors.green,
+          icon: const Icon(Icons.add),
+          label: const Text('Add Service'),
+          elevation: 6,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
         ),
       ),
     );

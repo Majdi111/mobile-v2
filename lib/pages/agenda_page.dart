@@ -32,62 +32,6 @@ class _AgendaPageState extends State<AgendaPage> {
     _bookingController.updateBookingStatusesBasedOnTime();
   }
 
-  Future<void> _toggleFavorite(String providerId) async {
-    final user = _authController.getCurrentUser();
-    if (user == null) return;
-
-    try {
-      final clientRef = _db.collection('clients').doc(user.uid);
-      final clientDoc = await clientRef.get();
-      final data = clientDoc.data() ?? {};
-      List<dynamic> favorites = data['favorite_providers'] ?? [];
-
-      if (favorites.contains(providerId)) {
-        // Remove from favorites
-        favorites.remove(providerId);
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Removed from favorites')),
-          );
-        }
-      } else {
-        // Add to favorites
-        favorites.add(providerId);
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Added to favorites')),
-          );
-        }
-      }
-
-      await clientRef.set({
-        'favorite_providers': favorites,
-      }, SetOptions(merge: true));
-
-      setState(() {}); // Refresh UI
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error updating favorites: $e')),
-        );
-      }
-    }
-  }
-
-  Future<bool> _isFavorite(String providerId) async {
-    final user = _authController.getCurrentUser();
-    if (user == null) return false;
-
-    try {
-      final clientDoc = await _db.collection('clients').doc(user.uid).get();
-      final data = clientDoc.data() ?? {};
-      List<dynamic> favorites = data['favorite_providers'] ?? [];
-      return favorites.contains(providerId);
-    } catch (e) {
-      return false;
-    }
-  }
-
   Future<void> _loadBookings() async {
     final user = _authController.getCurrentUser();
     if (user == null) return;

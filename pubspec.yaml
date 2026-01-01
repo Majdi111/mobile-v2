@@ -24,6 +24,18 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^3.0.0
+  flutter_launcher_icons: ^0.13.1
+  flutter_native_splash: ^2.3.8
+
+# App Icon Configuration
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "pictures/logo.jpg"
+  min_sdk_android: 21
+  adaptive_icon_background: "#0a0a1a"
+  adaptive_icon_foreground: "pictures/logo.jpg"
+  adaptive_icon_margin_percentage: 35
 
 flutter:
   uses-material-design: true

@@ -88,30 +88,29 @@ class _BootstrapPageState extends State<BootstrapPage> {
 
   @override
   Widget build(BuildContext context) {
+    // Seamless splash - matches native splash and app theme
     return Scaffold(
+      backgroundColor: const Color(0xFF0a0a1a),
       body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: _isLoading
-              ? const Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    CircularProgressIndicator(),
-                    SizedBox(height: 16),
-                    Text('Starting…'),
-                  ],
-                )
-              : Column(
+        child: _error != null
+            ? Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Text(
                       'Startup failed',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Text(
                       _error?.toString() ?? 'Unknown error',
                       textAlign: TextAlign.center,
+                      style: TextStyle(color: Colors.white70),
                     ),
                     const SizedBox(height: 16),
                     FilledButton(
@@ -120,7 +119,21 @@ class _BootstrapPageState extends State<BootstrapPage> {
                     ),
                   ],
                 ),
-        ),
+              )
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Your logo - matches native splash
+                  ClipOval(
+                    child: Image.asset(
+                      'pictures/logo.jpg',
+                      width: 120,
+                      height: 120,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ],
+              ),
       ),
     );
   }

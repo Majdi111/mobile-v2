@@ -12,8 +12,8 @@ class AccountPage extends StatefulWidget {
 class _AccountPageState extends State<AccountPage> {
   final AuthController _authController = AuthController();
   final FirebaseFirestore _db = FirebaseFirestore.instance;
-  bool _notificationsEnabled = true;
-  String _selectedLanguage = 'English';
+  bool _pushNotifications = true;
+  String _selectedLanguage = 'eng';
 
   @override
   Widget build(BuildContext context) {
@@ -21,83 +21,158 @@ class _AccountPageState extends State<AccountPage> {
 
     if (user == null) {
       return Scaffold(
-        body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.account_circle, size: 64, color: Colors.grey[400]),
-              const SizedBox(height: 16),
-              const Text('Please sign in'),
-            ],
-          ),
+        backgroundColor: const Color(0xFFF5F5F7),
+        body: CustomScrollView(
+          slivers: [
+            SliverAppBar(
+              expandedHeight: 120,
+              floating: false,
+              pinned: false,
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              automaticallyImplyLeading: false,
+              flexibleSpace: FlexibleSpaceBar(
+                background: Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Colors.blue[900]!,
+                        Colors.blue[700]!,
+                        Colors.blue[500]!,
+                      ],
+                      stops: const [0.0, 0.5, 1.0],
+                    ),
+                    borderRadius: const BorderRadius.only(
+                      bottomLeft: Radius.circular(28),
+                      bottomRight: Radius.circular(28),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.blue.withOpacity(0.3),
+                        blurRadius: 16,
+                        spreadRadius: 2,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                        child: Text(
+                          'Profile',
+                          style: TextStyle(
+                            fontSize: 28,
+                            fontWeight: FontWeight.w900,
+                            color: Colors.white,
+                            letterSpacing: -0.5,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            SliverFillRemaining(
+              child: Center(child: Text('Please sign in')),
+            ),
+          ],
         ),
       );
     }
 
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F7),
-      body: CustomScrollView(
-        slivers: [
-          // Modern App Bar
-          SliverAppBar(
-            expandedHeight: 160,
-            floating: false,
-            pinned: false,
-            backgroundColor: Colors.transparent,
-            elevation: 0,
-            flexibleSpace: FlexibleSpaceBar(
-              background: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [Colors.blue[900]!, Colors.blue[800]!],
-                  ),
-                  borderRadius: const BorderRadius.only(
-                    bottomLeft: Radius.circular(28),
-                    bottomRight: Radius.circular(28),
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.blue.withValues(alpha: 0.2),
-                      blurRadius: 16,
-                      spreadRadius: 2,
-                      offset: const Offset(0, 8),
-                    ),
-                  ],
-                ),
-                child: StreamBuilder<DocumentSnapshot>(
-                  stream: _db.collection('clients').doc(user.uid).snapshots(),
-                  builder: (context, snapshot) {
-                    final userData =
-                        snapshot.data?.data() as Map<String, dynamic>? ?? {};
-                    final userName = userData['full_name'] ?? 'Client';
-                    final email = userData['email'] ?? '';
+      body: StreamBuilder<DocumentSnapshot>(
+        stream: _db.collection('clients').doc(user.uid).snapshots(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(
+                child: CircularProgressIndicator(color: Colors.blue));
+          }
 
-                    return Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.center,
+          final data = snapshot.data?.data() as Map<String, dynamic>? ?? {};
+
+          // Load saved preferences
+          _pushNotifications = data['push_notifications'] ?? true;
+          _selectedLanguage = data['language'] ?? 'eng';
+
+          final fullName = data['full_name'] ?? 'Client';
+          final email = data['email'] ?? '';
+
+          return CustomScrollView(
+            slivers: [
+              // Modern App Bar with Profile Header
+              SliverAppBar(
+                expandedHeight: 220,
+                floating: false,
+                pinned: false,
+                backgroundColor: Colors.transparent,
+                elevation: 0,
+                automaticallyImplyLeading: false,
+                flexibleSpace: FlexibleSpaceBar(
+                  background: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Colors.blue[900]!,
+                          Colors.blue[700]!,
+                          Colors.blue[500]!,
+                        ],
+                        stops: const [0.0, 0.5, 1.0],
+                      ),
+                      borderRadius: const BorderRadius.only(
+                        bottomLeft: Radius.circular(28),
+                        bottomRight: Radius.circular(28),
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.blue.withOpacity(0.3),
+                          blurRadius: 16,
+                          spreadRadius: 2,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.end,
                       children: [
-                        CircleAvatar(
-                          radius: 40,
-                          backgroundColor: Colors.white.withValues(alpha: 0.25),
-                          child: Text(
-                            userName.isNotEmpty
-                                ? userName[0].toUpperCase()
-                                : 'C',
-                            style: const TextStyle(
-                              fontSize: 32,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
+                        // Profile Avatar
+                        Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                                color: Colors.white.withOpacity(0.5), width: 3),
+                          ),
+                          child: CircleAvatar(
+                            radius: 45,
+                            backgroundColor: Colors.white,
+                            child: Text(
+                              fullName.isNotEmpty
+                                  ? fullName[0].toUpperCase()
+                                  : 'C',
+                              style: TextStyle(
+                                fontSize: 36,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.blue[700],
+                              ),
                             ),
                           ),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 12),
                         Text(
-                          userName,
+                          fullName,
                           style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w800,
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
                             color: Colors.white,
                           ),
                         ),
@@ -105,777 +180,809 @@ class _AccountPageState extends State<AccountPage> {
                         Text(
                           email,
                           style: TextStyle(
-                            fontSize: 13,
-                            color: Colors.white70,
-                            fontWeight: FontWeight.w500,
+                            fontSize: 14,
+                            color: Colors.white.withOpacity(0.8),
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                         ),
+                        const SizedBox(height: 20),
                       ],
-                    );
-                  },
+                    ),
+                  ),
                 ),
               ),
-              titlePadding: const EdgeInsets.only(left: 20, bottom: 16),
-              title: null,
-            ),
+
+              // Content
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    children: [
+                      // Personal Information Section
+                      _buildPersonalInfo(user.uid, data),
+
+                      const SizedBox(height: 16),
+
+                      // Settings Section
+                      _buildSettings(user.uid, data),
+
+                      const SizedBox(height: 16),
+
+                      // Favorite Providers Section
+                      _buildFavoriteProviders(user.uid),
+
+                      const SizedBox(height: 16),
+
+                      // Help & Support Section
+                      _buildHelpSupport(),
+
+                      const SizedBox(height: 24),
+
+                      // Logout Button
+                      _buildLogoutButton(),
+
+                      const SizedBox(height: 120),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildPersonalInfo(String uid, Map<String, dynamic> data) {
+    final fullName = data['full_name'] ?? '';
+    final email = data['email'] ?? '';
+    final phone = data['phone'] ?? '';
+
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.1),
+            spreadRadius: 1,
+            blurRadius: 10,
+            offset: const Offset(0, 4),
           ),
-
-          // Main Content
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  // Personal Information Section
-                  SizedBox(
-                    width: 320,
-                    child: _buildModernSection(
-                      title: 'Personal Information',
-                      children: [
-                        _buildModernInfoTile(
-                          icon: Icons.person_rounded,
-                          title: 'Full Name',
-                          subtitle: '',
-                          onTap: () =>
-                              _showEditDialog('Full Name', '', 'full_name'),
-                        ),
-                        _buildModernInfoTile(
-                          icon: Icons.email_rounded,
-                          title: 'Email',
-                          subtitle: '',
-                          onTap: null,
-                        ),
-                        _buildModernInfoTile(
-                          icon: Icons.phone_rounded,
-                          title: 'Phone Number',
-                          subtitle: '',
-                          onTap: () =>
-                              _showEditDialog('Phone Number', '', 'phone'),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-
-                  // Settings Section
-                  SizedBox(
-                    width: 320,
-                    child: _buildModernSection(
-                      title: 'Settings',
-                      children: [
-                        _buildModernSwitchTile(
-                          icon: Icons.notifications_rounded,
-                          title: 'Push Notifications',
-                          subtitle: 'Receive booking updates',
-                          value: _notificationsEnabled,
-                          onChanged: (value) {
-                            setState(() {
-                              _notificationsEnabled = value;
-                            });
-                          },
-                        ),
-                        const SizedBox(height: 12),
-                        _buildModernMenuTile(
-                          icon: Icons.language_rounded,
-                          title: 'Language',
-                          subtitle: _selectedLanguage,
-                          onTap: () => _showLanguageSelector(),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-
-                  // Favorite Providers Section
-                  SizedBox(
-                    width: 320,
-                    child: _buildFavoriteProvidersSection(),
-                  ),
-                  const SizedBox(height: 24),
-
-                  // Help & Support Section
-                  SizedBox(
-                    width: 320,
-                    child: _buildModernSection(
-                      title: 'Help & Support',
-                      children: [
-                        _buildModernMenuTile(
-                          icon: Icons.help_outline_rounded,
-                          title: 'FAQ',
-                          subtitle: 'Frequently asked questions',
-                          onTap: () => _showFAQ(),
-                        ),
-                        const SizedBox(height: 12),
-                        _buildModernMenuTile(
-                          icon: Icons.support_agent_rounded,
-                          title: 'Contact Support',
-                          subtitle: 'Get help from our team',
-                          onTap: () => _showContactSupport(),
-                        ),
-                        const SizedBox(height: 12),
-                        _buildModernMenuTile(
-                          icon: Icons.privacy_tip_rounded,
-                          title: 'Privacy Policy',
-                          subtitle: 'Learn about our privacy practices',
-                          onTap: () => _showPrivacyPolicy(),
-                        ),
-                        const SizedBox(height: 12),
-                        _buildModernMenuTile(
-                          icon: Icons.article_rounded,
-                          title: 'Terms of Service',
-                          subtitle: 'Read our terms and conditions',
-                          onTap: () => _showTermsOfService(),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 28),
-
-                  // Logout Button
-                  SizedBox(
-                    width: 200,
-                    child: ElevatedButton.icon(
-                      onPressed: () => _showLogoutDialog(),
-                      icon: const Icon(Icons.logout_rounded),
-                      label: const Text('Logout'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.red[500],
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        elevation: 4,
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 16),
-
-                  // App Version
-                  Center(
-                    child: Text(
-                      'Version 1.0.0',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey[500],
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 120),
-                ],
+        ],
+      ),
+      child: Column(
+        children: [
+          // Section Header
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.blue.withOpacity(0.1),
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(16),
+                topRight: Radius.circular(16),
               ),
             ),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.blue.withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(Icons.person, color: Colors.blue[700], size: 20),
+                ),
+                const SizedBox(width: 12),
+                const Text(
+                  'Personal Information',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
           ),
+          // Name - Editable
+          ListTile(
+            leading: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.indigo.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(Icons.badge, color: Colors.indigo, size: 20),
+            ),
+            title: const Text('Name',
+                style: TextStyle(fontWeight: FontWeight.w500)),
+            subtitle: Text(fullName.isEmpty ? 'Not provided' : fullName),
+            trailing: IconButton(
+              icon: Icon(Icons.edit, size: 20, color: Colors.blue[700]),
+              onPressed: () => _editName(uid, fullName),
+            ),
+          ),
+          Divider(height: 1, indent: 70, color: Colors.grey.withOpacity(0.2)),
+          // Email - Read only
+          ListTile(
+            leading: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.purple.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(Icons.email, color: Colors.purple, size: 20),
+            ),
+            title: const Text('Email',
+                style: TextStyle(fontWeight: FontWeight.w500)),
+            subtitle: Text(email.isEmpty ? 'Not provided' : email),
+          ),
+          Divider(height: 1, indent: 70, color: Colors.grey.withOpacity(0.2)),
+          // Phone - Editable
+          ListTile(
+            leading: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.green.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(Icons.phone, color: Colors.green, size: 20),
+            ),
+            title: const Text('Phone Number',
+                style: TextStyle(fontWeight: FontWeight.w500)),
+            subtitle: Text(phone.isEmpty ? 'Not provided' : phone),
+            trailing: IconButton(
+              icon: Icon(Icons.edit, size: 20, color: Colors.blue[700]),
+              onPressed: () => _editPhone(uid, phone),
+            ),
+          ),
+          const SizedBox(height: 8),
         ],
       ),
     );
   }
 
-  // Modern Section Container
-  Widget _buildModernSection({
-    required String title,
-    required List<Widget> children,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: Text(
-            title,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: Colors.black87,
+  Widget _buildSettings(String uid, Map<String, dynamic> data) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.1),
+            spreadRadius: 1,
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          // Section Header
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.orange.withOpacity(0.1),
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(16),
+                topRight: Radius.circular(16),
+              ),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.orange.withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child:
+                      Icon(Icons.settings, color: Colors.orange[700], size: 20),
+                ),
+                const SizedBox(width: 12),
+                const Text(
+                  'Settings',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
             ),
           ),
-        ),
-        Container(
+          // Push Notifications
+          SwitchListTile(
+            secondary: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.purple.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(Icons.notifications,
+                  color: Colors.purple, size: 20),
+            ),
+            title: const Text('Push Notifications',
+                style: TextStyle(fontWeight: FontWeight.w500)),
+            subtitle: const Text('Receive booking updates'),
+            value: _pushNotifications,
+            activeColor: Colors.blue[700],
+            onChanged: (value) async {
+              setState(() {
+                _pushNotifications = value;
+              });
+              await _db.collection('clients').doc(uid).update({
+                'push_notifications': value,
+              });
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      value
+                          ? 'Notifications enabled'
+                          : 'Notifications disabled',
+                    ),
+                    backgroundColor: Colors.blue[700],
+                  ),
+                );
+              }
+            },
+          ),
+          Divider(height: 1, indent: 70, color: Colors.grey.withOpacity(0.2)),
+          // Language
+          ListTile(
+            leading: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.indigo.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(Icons.language, color: Colors.indigo, size: 20),
+            ),
+            title: const Text('Language',
+                style: TextStyle(fontWeight: FontWeight.w500)),
+            subtitle: Text(_selectedLanguage == 'eng' ? 'English' : 'Français'),
+            trailing: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: Colors.blue.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: DropdownButton<String>(
+                value: _selectedLanguage,
+                underline: const SizedBox(),
+                icon: Icon(Icons.keyboard_arrow_down, color: Colors.blue[700]),
+                items: const [
+                  DropdownMenuItem(value: 'eng', child: Text('English')),
+                  DropdownMenuItem(value: 'fr', child: Text('Français')),
+                ],
+                onChanged: (value) async {
+                  if (value != null) {
+                    setState(() {
+                      _selectedLanguage = value;
+                    });
+                    await _db.collection('clients').doc(uid).update({
+                      'language': value,
+                    });
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text('Language updated'),
+                          backgroundColor: Colors.blue[700],
+                        ),
+                      );
+                    }
+                  }
+                },
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFavoriteProviders(String uid) {
+    return StreamBuilder<DocumentSnapshot>(
+      stream: _db.collection('clients').doc(uid).snapshots(),
+      builder: (context, snapshot) {
+        final data = snapshot.data?.data() as Map<String, dynamic>? ?? {};
+        List<String> favorites = List.from(data['favorite_providers'] ?? []);
+
+        return Container(
           decoration: BoxDecoration(
-            color: Colors.grey[200],
-            borderRadius: BorderRadius.circular(24),
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.08),
-                blurRadius: 16,
+                color: Colors.grey.withOpacity(0.1),
+                spreadRadius: 1,
+                blurRadius: 10,
                 offset: const Offset(0, 4),
               ),
             ],
           ),
           child: Column(
-            children: List.generate(
-              children.length,
-              (index) => Column(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
-                    ),
-                    child: children[index],
-                  ),
-                  if (index < children.length - 1)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Divider(
-                        height: 1,
-                        color: Colors.grey[300],
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  // Modern Info Tile
-  Widget _buildModernInfoTile({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    VoidCallback? onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: Colors.blue[100],
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(icon, color: Colors.blue[700], size: 20),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black87,
-                  ),
-                ),
-                if (subtitle.isNotEmpty)
-                  Text(
-                    subtitle,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey[600],
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          if (onTap != null)
-            Icon(Icons.chevron_right_rounded,
-                color: Colors.grey[400], size: 20),
-        ],
-      ),
-    );
-  }
-
-  // Modern Switch Tile
-  Widget _buildModernSwitchTile({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required bool value,
-    required ValueChanged<bool> onChanged,
-  }) {
-    return Row(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: Colors.blue[100],
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Icon(icon, color: Colors.blue[700], size: 20),
-        ),
-        const SizedBox(width: 16),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black87,
-                ),
-              ),
-              Text(
-                subtitle,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey[600],
-                ),
-              ),
-            ],
-          ),
-        ),
-        Switch(
-          value: value,
-          onChanged: onChanged,
-          activeColor: Colors.blue[700],
-        ),
-      ],
-    );
-  }
-
-  // Modern Menu Tile
-  Widget _buildModernMenuTile({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: Colors.blue[100],
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(icon, color: Colors.blue[700], size: 20),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black87,
-                  ),
-                ),
-                Text(
-                  subtitle,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.grey[600],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Icon(Icons.chevron_right_rounded, color: Colors.grey[400], size: 20),
-        ],
-      ),
-    );
-  }
-
-  // Favorite Providers Section
-  Widget _buildFavoriteProvidersSection() {
-    final user = _authController.getCurrentUser();
-    if (user == null) return const SizedBox.shrink();
-
-    return StreamBuilder<DocumentSnapshot>(
-      stream: _db.collection('clients').doc(user.uid).snapshots(),
-      builder: (context, snapshot) {
-        final data = snapshot.data?.data() as Map<String, dynamic>? ?? {};
-        List<String> favorites = List.from(data['favorite_providers'] ?? []);
-
-        if (favorites.isEmpty) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              const Text(
-                'Favorite Providers',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.black87,
-                ),
-              ),
-              const SizedBox(height: 12),
+              // Section Header
               Container(
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.grey[200],
-                  borderRadius: BorderRadius.circular(24),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.08),
-                      blurRadius: 16,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
+                  color: Colors.red.withOpacity(0.1),
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(16),
+                    topRight: Radius.circular(16),
+                    bottomLeft:
+                        favorites.isEmpty ? Radius.circular(16) : Radius.zero,
+                    bottomRight:
+                        favorites.isEmpty ? Radius.circular(16) : Radius.zero,
+                  ),
                 ),
-                child: Column(
+                child: Row(
                   children: [
-                    Icon(Icons.favorite_border_rounded,
-                        size: 48, color: Colors.grey[400]),
-                    const SizedBox(height: 12),
-                    Text(
-                      'No favorite providers yet',
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: Colors.red.withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(Icons.favorite,
+                          color: Colors.red[700], size: 20),
+                    ),
+                    const SizedBox(width: 12),
+                    const Text(
+                      'Favorite Providers',
                       style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.grey[600],
-                        fontWeight: FontWeight.w500,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
+                    const Spacer(),
+                    if (favorites.isNotEmpty)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: Colors.red[700],
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          '${favorites.length}',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
                   ],
                 ),
               ),
-            ],
-          );
-        }
-
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            const Text(
-              'Favorite Providers',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: Colors.black87,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Container(
-              decoration: BoxDecoration(
-                color: Colors.grey[200],
-                borderRadius: BorderRadius.circular(24),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.08),
-                    blurRadius: 16,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: ListView.separated(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: favorites.length,
-                separatorBuilder: (context, index) => Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Divider(
-                    height: 1,
-                    color: Colors.grey[300],
-                  ),
-                ),
-                itemBuilder: (context, index) {
-                  return FutureBuilder<DocumentSnapshot>(
-                    future:
-                        _db.collection('providers').doc(favorites[index]).get(),
-                    builder: (context, providerSnapshot) {
-                      if (providerSnapshot.connectionState ==
-                          ConnectionState.waiting) {
-                        return const Padding(
-                          padding: EdgeInsets.all(16),
-                          child: CircularProgressIndicator(),
-                        );
-                      }
-
-                      final providerData = providerSnapshot.data?.data()
-                          as Map<String, dynamic>?;
-                      final providerName =
-                          providerData?['full_name'] ?? 'Unknown';
-                      final category = providerData?['category'] ?? '';
-
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 12,
-                        ),
-                        child: Row(
-                          children: [
-                            CircleAvatar(
-                              backgroundColor: Colors.blue[100],
-                              child: Text(
-                                providerName.isNotEmpty
-                                    ? providerName[0].toUpperCase()
-                                    : 'P',
-                                style: TextStyle(
-                                  color: Colors.blue[700],
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    providerName,
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                  if (category.isNotEmpty)
-                                    Text(
-                                      category,
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        color: Colors.grey[600],
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            ),
-                            Icon(Icons.favorite_rounded,
-                                color: Colors.red[500], size: 20),
-                          ],
-                        ),
-                      );
-                    },
-                  );
-                },
-              ),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  Widget _buildSectionHeader(String title) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      color: Colors.grey[100],
-      child: Text(
-        title,
-        style: TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.bold,
-          color: Colors.grey[700],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildInfoTile({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    VoidCallback? onTap,
-  }) {
-    return ListTile(
-      leading: Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: Colors.blue[50],
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Icon(icon, color: Colors.blue),
-      ),
-      title: Text(title),
-      subtitle: Text(subtitle),
-      trailing: onTap != null ? const Icon(Icons.edit, size: 20) : null,
-      onTap: onTap,
-    );
-  }
-
-  Widget _buildSwitchTile({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required bool value,
-    required ValueChanged<bool> onChanged,
-  }) {
-    return SwitchListTile(
-      secondary: Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: Colors.blue[50],
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Icon(icon, color: Colors.blue),
-      ),
-      title: Text(title),
-      subtitle: Text(subtitle,
-          style: TextStyle(fontSize: 12, color: Colors.grey[600])),
-      value: value,
-      onChanged: onChanged,
-      activeThumbColor: Colors.blue,
-    );
-  }
-
-  Widget _buildMenuTile({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required VoidCallback onTap,
-  }) {
-    return ListTile(
-      leading: Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: Colors.blue[50],
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Icon(icon, color: Colors.blue),
-      ),
-      title: Text(title),
-      subtitle: Text(subtitle,
-          style: TextStyle(fontSize: 12, color: Colors.grey[600])),
-      trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-      onTap: onTap,
-    );
-  }
-
-  Widget _buildFavoriteProviders(String clientId) {
-    return StreamBuilder<DocumentSnapshot>(
-      stream: _db.collection('clients').doc(clientId).snapshots(),
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Padding(
-            padding: EdgeInsets.all(16),
-            child: Center(child: CircularProgressIndicator()),
-          );
-        }
-
-        final clientData = snapshot.data?.data() as Map<String, dynamic>? ?? {};
-        final List<dynamic> favoriteIds =
-            clientData['favorite_providers'] ?? [];
-
-        if (favoriteIds.isEmpty) {
-          return Padding(
-            padding: const EdgeInsets.all(16),
-            child: Center(
-              child: Column(
-                children: [
-                  Icon(Icons.favorite_border,
-                      size: 48, color: Colors.grey[400]),
-                  const SizedBox(height: 8),
-                  Text(
-                    'No favorite providers yet',
-                    style: TextStyle(color: Colors.grey[600]),
-                  ),
-                ],
-              ),
-            ),
-          );
-        }
-
-        return ListView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: favoriteIds.length,
-          itemBuilder: (context, index) {
-            final providerId = favoriteIds[index];
-
-            return FutureBuilder<DocumentSnapshot>(
-              future: _db.collection('providers').doc(providerId).get(),
-              builder: (context, providerSnapshot) {
-                if (!providerSnapshot.hasData) {
-                  return const SizedBox.shrink();
-                }
-
-                final providerData =
-                    providerSnapshot.data!.data() as Map<String, dynamic>? ??
-                        {};
-                final providerName = providerData['full_name'] ?? 'Provider';
-                final rating = (providerData['rating'] ?? 0.0).toDouble();
-
-                return ListTile(
-                  leading: CircleAvatar(
-                    backgroundColor: Colors.blue[100],
-                    child: Text(
-                      providerName.isNotEmpty
-                          ? providerName[0].toUpperCase()
-                          : 'P',
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                  ),
-                  title: Text(providerName),
-                  subtitle: Row(
+              if (favorites.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
                     children: [
-                      const Icon(Icons.star, size: 14, color: Colors.amber),
-                      const SizedBox(width: 4),
-                      Text('${rating.toStringAsFixed(1)}'),
+                      Icon(Icons.favorite_border,
+                          size: 48, color: Colors.grey[400]),
+                      const SizedBox(height: 12),
+                      Text(
+                        'No favorite providers yet',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Colors.grey[600],
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Tap the heart icon on provider profiles to add favorites',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey[500],
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
                     ],
                   ),
-                  trailing: IconButton(
-                    icon: const Icon(Icons.favorite, color: Colors.red),
-                    onPressed: () async {
-                      // Remove from favorites array
-                      List<dynamic> updatedFavorites = List.from(favoriteIds);
-                      updatedFavorites.remove(providerId);
-
-                      await _db.collection('clients').doc(clientId).set({
-                        'favorite_providers': updatedFavorites,
-                      }, SetOptions(merge: true));
-
-                      if (mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                              content: Text('Removed from favorites')),
-                        );
-                      }
-                    },
+                )
+              else
+                ListView.separated(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: favorites.length,
+                  separatorBuilder: (context, index) => Divider(
+                    height: 1,
+                    indent: 70,
+                    color: Colors.grey.withOpacity(0.2),
                   ),
-                );
-              },
-            );
-          },
+                  itemBuilder: (context, index) {
+                    return FutureBuilder<DocumentSnapshot>(
+                      future: _db
+                          .collection('providers')
+                          .doc(favorites[index])
+                          .get(),
+                      builder: (context, providerSnapshot) {
+                        if (!providerSnapshot.hasData) {
+                          return const ListTile(
+                            leading: CircleAvatar(
+                              backgroundColor: Colors.grey,
+                              child: Icon(Icons.person, color: Colors.white),
+                            ),
+                            title: Text('Loading...'),
+                          );
+                        }
+
+                        final providerData = providerSnapshot.data?.data()
+                                as Map<String, dynamic>? ??
+                            {};
+                        final providerName =
+                            providerData['full_name'] ?? 'Provider';
+                        final category = providerData['category'] ?? '';
+                        final rating =
+                            (providerData['rating'] ?? 0.0).toDouble();
+
+                        return ListTile(
+                          leading: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: Colors.blue.withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              providerName.isNotEmpty
+                                  ? providerName[0].toUpperCase()
+                                  : 'P',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.blue[700],
+                              ),
+                            ),
+                          ),
+                          title: Text(
+                            providerName,
+                            style: const TextStyle(fontWeight: FontWeight.w500),
+                          ),
+                          subtitle: Row(
+                            children: [
+                              if (category.isNotEmpty) ...[
+                                Text(category),
+                                const SizedBox(width: 8),
+                              ],
+                              const Icon(Icons.star,
+                                  size: 14, color: Colors.amber),
+                              const SizedBox(width: 2),
+                              Text(rating.toStringAsFixed(1)),
+                            ],
+                          ),
+                          trailing: IconButton(
+                            icon: Icon(Icons.favorite, color: Colors.red[500]),
+                            onPressed: () async {
+                              List<dynamic> updatedFavorites =
+                                  List.from(favorites);
+                              updatedFavorites.remove(favorites[index]);
+                              await _db.collection('clients').doc(uid).update({
+                                'favorite_providers': updatedFavorites,
+                              });
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Removed from favorites'),
+                                  ),
+                                );
+                              }
+                            },
+                          ),
+                        );
+                      },
+                    );
+                  },
+                ),
+              if (favorites.isNotEmpty) const SizedBox(height: 8),
+            ],
+          ),
         );
       },
     );
   }
 
-  void _showEditDialog(
-      String fieldName, String currentValue, String firestoreField) {
-    final controller = TextEditingController(text: currentValue);
+  Widget _buildHelpSupport() {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.1),
+            spreadRadius: 1,
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          // Section Header
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.teal.withOpacity(0.1),
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(16),
+                topRight: Radius.circular(16),
+              ),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.teal.withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(Icons.help, color: Colors.teal[700], size: 20),
+                ),
+                const SizedBox(width: 12),
+                const Text(
+                  'Help & Support',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          // FAQ
+          ListTile(
+            leading: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.blue.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child:
+                  const Icon(Icons.help_outline, color: Colors.blue, size: 20),
+            ),
+            title: const Text('FAQ',
+                style: TextStyle(fontWeight: FontWeight.w500)),
+            subtitle: const Text('Frequently asked questions'),
+            trailing: const Icon(Icons.chevron_right, color: Colors.grey),
+            onTap: () => _showFAQ(),
+          ),
+          Divider(height: 1, indent: 70, color: Colors.grey.withOpacity(0.2)),
+          // Contact Support
+          ListTile(
+            leading: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.green.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(Icons.support_agent,
+                  color: Colors.green, size: 20),
+            ),
+            title: const Text('Contact Support',
+                style: TextStyle(fontWeight: FontWeight.w500)),
+            subtitle: const Text('Get help from our team'),
+            trailing: const Icon(Icons.chevron_right, color: Colors.grey),
+            onTap: () => _showContactSupport(),
+          ),
+          Divider(height: 1, indent: 70, color: Colors.grey.withOpacity(0.2)),
+          // Privacy Policy
+          ListTile(
+            leading: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.purple.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child:
+                  const Icon(Icons.privacy_tip, color: Colors.purple, size: 20),
+            ),
+            title: const Text('Privacy Policy',
+                style: TextStyle(fontWeight: FontWeight.w500)),
+            subtitle: const Text('Learn about our privacy practices'),
+            trailing: const Icon(Icons.chevron_right, color: Colors.grey),
+            onTap: () => _showPrivacyPolicy(),
+          ),
+          Divider(height: 1, indent: 70, color: Colors.grey.withOpacity(0.2)),
+          // Terms of Service
+          ListTile(
+            leading: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.orange.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(Icons.article, color: Colors.orange, size: 20),
+            ),
+            title: const Text('Terms of Service',
+                style: TextStyle(fontWeight: FontWeight.w500)),
+            subtitle: const Text('Read our terms and conditions'),
+            trailing: const Icon(Icons.chevron_right, color: Colors.grey),
+            onTap: () => _showTermsOfService(),
+          ),
+          const SizedBox(height: 8),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLogoutButton() {
+    return Container(
+      width: double.infinity,
+      child: ElevatedButton.icon(
+        onPressed: () async {
+          final confirm = await showDialog<bool>(
+            context: context,
+            builder: (context) => AlertDialog(
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16)),
+              title: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Colors.red.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(Icons.logout, color: Colors.red, size: 20),
+                  ),
+                  const SizedBox(width: 12),
+                  const Text('Logout'),
+                ],
+              ),
+              content: const Text('Are you sure you want to logout?'),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context, false),
+                  child:
+                      Text('Cancel', style: TextStyle(color: Colors.grey[600])),
+                ),
+                ElevatedButton(
+                  onPressed: () => Navigator.pop(context, true),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.red,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10)),
+                  ),
+                  child: const Text('Logout'),
+                ),
+              ],
+            ),
+          );
+
+          if (confirm == true && context.mounted) {
+            // Show loading indicator
+            showDialog(
+              context: context,
+              barrierDismissible: false,
+              builder: (context) => const Center(
+                child: CircularProgressIndicator(),
+              ),
+            );
+
+            await _authController.signOut();
+
+            // Navigate to user type page
+            if (mounted) {
+              Navigator.of(context).pushNamedAndRemoveUntil(
+                '/user-type',
+                (route) => false,
+              );
+            }
+          }
+        },
+        icon: const Icon(Icons.logout),
+        label: const Text('Logout',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Colors.red,
+          foregroundColor: Colors.white,
+          minimumSize: const Size(double.infinity, 54),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          elevation: 2,
+        ),
+      ),
+    );
+  }
+
+  // Edit Methods
+  void _editName(String uid, String currentName) {
+    final controller = TextEditingController(text: currentName);
 
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Edit $fieldName'),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text('Edit Name'),
         content: TextField(
           controller: controller,
           decoration: InputDecoration(
-            labelText: fieldName,
-            border: const OutlineInputBorder(),
+            labelText: 'Full Name',
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            prefixIcon: const Icon(Icons.person),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text('Cancel', style: TextStyle(color: Colors.grey[600])),
           ),
           ElevatedButton(
             onPressed: () async {
-              final user = _authController.getCurrentUser();
-              if (user != null) {
-                await _db.collection('clients').doc(user.uid).update({
-                  firestoreField: controller.text,
-                });
+              await _db.collection('clients').doc(uid).update({
+                'full_name': controller.text,
+              });
+              if (context.mounted) {
                 Navigator.pop(context);
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('$fieldName updated successfully')),
+                  SnackBar(
+                    content: const Text('Name updated successfully'),
+                    backgroundColor: Colors.blue[700],
+                  ),
                 );
               }
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.blue,
+              backgroundColor: Colors.blue[700],
               foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10)),
+            ),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _editPhone(String uid, String currentPhone) {
+    final controller = TextEditingController(text: currentPhone);
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text('Edit Phone Number'),
+        content: TextField(
+          controller: controller,
+          keyboardType: TextInputType.phone,
+          decoration: InputDecoration(
+            labelText: 'Phone Number',
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            prefixIcon: const Icon(Icons.phone),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text('Cancel', style: TextStyle(color: Colors.grey[600])),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              await _db.collection('clients').doc(uid).update({
+                'phone': controller.text,
+              });
+              if (context.mounted) {
+                Navigator.pop(context);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: const Text('Phone number updated successfully'),
+                    backgroundColor: Colors.blue[700],
+                  ),
+                );
+              }
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.blue[700],
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10)),
             ),
             child: const Text('Save'),
           ),
@@ -888,7 +995,22 @@ class _AccountPageState extends State<AccountPage> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Frequently Asked Questions'),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.blue.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child:
+                  Icon(Icons.help_outline, color: Colors.blue[700], size: 20),
+            ),
+            const SizedBox(width: 12),
+            const Text('FAQ'),
+          ],
+        ),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -896,22 +1018,22 @@ class _AccountPageState extends State<AccountPage> {
             children: [
               _buildFAQItem(
                 'How do I book a service?',
-                'Go to the Dashboard and tap "New Booking". Select a provider, choose a date and time, then confirm.',
+                'Go to the Dashboard and browse providers. Select one, choose a service, date and time, then confirm.',
               ),
               const SizedBox(height: 16),
               _buildFAQItem(
                 'Can I cancel my booking?',
-                'Yes, you can cancel pending bookings from the "My Bookings" page.',
+                'Yes, you can cancel pending bookings from the Agenda page.',
               ),
               const SizedBox(height: 16),
               _buildFAQItem(
                 'How do I add a provider to favorites?',
-                'Visit the provider\'s profile and tap the heart icon to add them to your favorites.',
+                'Visit the provider\'s profile and tap the heart icon.',
               ),
               const SizedBox(height: 16),
               _buildFAQItem(
                 'How does the rating system work?',
-                'After a confirmed appointment is completed, you can rate the service from 1 to 5 stars.',
+                'After a completed appointment, you can rate the service from 1 to 5 stars.',
               ),
             ],
           ),
@@ -953,23 +1075,29 @@ class _AccountPageState extends State<AccountPage> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Row(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Row(
           children: [
-            Icon(Icons.support_agent, color: Colors.blue),
-            SizedBox(width: 8),
-            Text('Contact Support'),
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.green.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child:
+                  Icon(Icons.support_agent, color: Colors.green[700], size: 20),
+            ),
+            const SizedBox(width: 12),
+            const Text('Contact Support'),
           ],
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Need help? Contact us:'),
-            const SizedBox(height: 16),
             _buildContactItem(Icons.email, 'Email', 'support@glowapp.com'),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
             _buildContactItem(Icons.phone, 'Phone', '+216 XX XXX XXX'),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
             _buildContactItem(Icons.schedule, 'Hours', 'Mon-Fri: 9AM - 6PM'),
           ],
         ),
@@ -986,7 +1114,14 @@ class _AccountPageState extends State<AccountPage> {
   Widget _buildContactItem(IconData icon, String label, String value) {
     return Row(
       children: [
-        Icon(icon, size: 20, color: Colors.blue),
+        Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: Colors.grey.withOpacity(0.1),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Icon(icon, size: 20, color: Colors.grey[700]),
+        ),
         const SizedBox(width: 12),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1011,108 +1146,24 @@ class _AccountPageState extends State<AccountPage> {
     );
   }
 
-  void _showLanguageSelector() {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Select Language'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            RadioListTile<String>(
-              title: const Text('English'),
-              value: 'English',
-              groupValue: _selectedLanguage,
-              onChanged: (value) {
-                setState(() {
-                  _selectedLanguage = value!;
-                });
-                Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Language changed to English')),
-                );
-              },
-            ),
-            RadioListTile<String>(
-              title: const Text('Français'),
-              value: 'Français',
-              groupValue: _selectedLanguage,
-              onChanged: (value) {
-                setState(() {
-                  _selectedLanguage = value!;
-                });
-                Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Langue changée en Français')),
-                );
-              },
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showLogoutDialog() {
-    showDialog(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Logout'),
-        content: const Text('Are you sure you want to logout?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              Navigator.pop(dialogContext); // Close dialog first
-
-              // Show loading indicator
-              showDialog(
-                context: context,
-                barrierDismissible: false,
-                builder: (context) => const Center(
-                  child: CircularProgressIndicator(),
-                ),
-              );
-
-              await _authController.signOut();
-
-              // Navigate to welcome page
-              if (mounted) {
-                Navigator.of(context).pushNamedAndRemoveUntil(
-                  '/welcome',
-                  (route) => false,
-                );
-              }
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-              foregroundColor: Colors.white,
-            ),
-            child: const Text('Logout'),
-          ),
-        ],
-      ),
-    );
-  }
-
   void _showPrivacyPolicy() {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Row(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Row(
           children: [
-            Icon(Icons.privacy_tip, color: Colors.blue),
-            SizedBox(width: 8),
-            Text('Privacy Policy'),
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.purple.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child:
+                  Icon(Icons.privacy_tip, color: Colors.purple[700], size: 20),
+            ),
+            const SizedBox(width: 12),
+            const Text('Privacy Policy'),
           ],
         ),
         content: SingleChildScrollView(
@@ -1120,34 +1171,24 @@ class _AccountPageState extends State<AccountPage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Last updated: December 23, 2025',
-                style: TextStyle(fontSize: 12, color: Colors.grey),
+              Text(
+                'Last updated: December 2025',
+                style: TextStyle(fontSize: 12, color: Colors.grey[500]),
               ),
               const SizedBox(height: 16),
               _buildPolicySection(
                 'Information We Collect',
-                'We collect information you provide directly to us, including your name, email address, phone number, and booking information. We also collect information about your use of our services.',
+                'We collect information you provide including your name, email, phone number, and booking information.',
               ),
               const SizedBox(height: 12),
               _buildPolicySection(
                 'How We Use Your Information',
-                'We use the information we collect to provide, maintain, and improve our services, to process your bookings, to communicate with you, and to personalize your experience.',
-              ),
-              const SizedBox(height: 12),
-              _buildPolicySection(
-                'Information Sharing',
-                'We do not sell your personal information. We may share your information with service providers who perform services on our behalf, such as hosting and data analysis.',
+                'We use the information to provide and improve our services, process bookings, and communicate with you.',
               ),
               const SizedBox(height: 12),
               _buildPolicySection(
                 'Data Security',
-                'We implement appropriate security measures to protect your personal information. However, no method of transmission over the internet is 100% secure.',
-              ),
-              const SizedBox(height: 12),
-              _buildPolicySection(
-                'Your Rights',
-                'You have the right to access, update, or delete your personal information at any time through your account settings.',
+                'We implement appropriate security measures to protect your personal information.',
               ),
             ],
           ),
@@ -1166,11 +1207,19 @@ class _AccountPageState extends State<AccountPage> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Row(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Row(
           children: [
-            Icon(Icons.article, color: Colors.blue),
-            SizedBox(width: 8),
-            Text('Terms of Service'),
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.orange.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(Icons.article, color: Colors.orange[700], size: 20),
+            ),
+            const SizedBox(width: 12),
+            const Text('Terms of Service'),
           ],
         ),
         content: SingleChildScrollView(
@@ -1178,39 +1227,24 @@ class _AccountPageState extends State<AccountPage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Last updated: December 23, 2025',
-                style: TextStyle(fontSize: 12, color: Colors.grey),
+              Text(
+                'Last updated: December 2025',
+                style: TextStyle(fontSize: 12, color: Colors.grey[500]),
               ),
               const SizedBox(height: 16),
               _buildPolicySection(
                 'Acceptance of Terms',
-                'By accessing and using this service, you accept and agree to be bound by the terms and provision of this agreement.',
+                'By using this service, you agree to be bound by these terms and conditions.',
               ),
               const SizedBox(height: 12),
               _buildPolicySection(
                 'Use of Service',
-                'You agree to use our service only for lawful purposes and in accordance with these Terms. You are responsible for maintaining the confidentiality of your account.',
-              ),
-              const SizedBox(height: 12),
-              _buildPolicySection(
-                'Booking and Payments',
-                'All bookings are subject to availability and confirmation. Prices are subject to change without notice. Payment terms will be provided at the time of booking.',
+                'You agree to use our service only for lawful purposes and in accordance with these Terms.',
               ),
               const SizedBox(height: 12),
               _buildPolicySection(
                 'Cancellation Policy',
-                'Cancellations must be made according to the provider\'s cancellation policy. Late cancellations or no-shows may result in charges.',
-              ),
-              const SizedBox(height: 12),
-              _buildPolicySection(
-                'User Conduct',
-                'You agree not to misuse our service, interfere with its operation, or attempt to access it using any method other than the interface we provide.',
-              ),
-              const SizedBox(height: 12),
-              _buildPolicySection(
-                'Limitation of Liability',
-                'We shall not be liable for any indirect, incidental, special, consequential, or punitive damages resulting from your use of the service.',
+                'Cancellations must be made according to the provider\'s cancellation policy.',
               ),
             ],
           ),

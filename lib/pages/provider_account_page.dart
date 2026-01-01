@@ -112,7 +112,7 @@ class _ProviderAccountPageState extends State<ProviderAccountPage> {
                 // Logout Button
                 _buildLogoutButton(),
                 
-                const SizedBox(height: 32),
+                const SizedBox(height: 120),
               ],
             ),
           );

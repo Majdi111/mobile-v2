@@ -60,9 +60,10 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
           SliverAppBar(
             expandedHeight: 120,
             floating: false,
-            pinned: true,
+            pinned: false,
             backgroundColor: Colors.transparent,
             elevation: 0,
+            automaticallyImplyLeading: false,
             flexibleSpace: FlexibleSpaceBar(
               background: Container(
                 decoration: BoxDecoration(
@@ -183,6 +184,29 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
                                   );
                                 },
                               ),
+                              const SizedBox(width: 12),
+                              GestureDetector(
+                                onTap: () {
+                                  Navigator.pushNamedAndRemoveUntil(
+                                      context, '/user-type', (route) => false);
+                                  _authController.signOut();
+                                },
+                                child: Container(
+                                  width: 48,
+                                  height: 48,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white
+                                        .withValues(alpha: 0.2),
+                                    borderRadius:
+                                        BorderRadius.circular(12),
+                                  ),
+                                  child: const Icon(
+                                    Icons.logout_rounded,
+                                    color: Colors.white,
+                                    size: 24,
+                                  ),
+                                ),
+                              ),
                             ],
                           ),
                         ],
@@ -223,7 +247,7 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
 
                   // Today's Schedule Section
                   _buildTodaysSchedule(user.uid),
-                  const SizedBox(height: 30),
+                  const SizedBox(height: 120),
                 ],
               ),
             ),

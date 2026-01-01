@@ -36,7 +36,7 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
             SliverAppBar(
               expandedHeight: 120,
               floating: false,
-              pinned: true,
+              pinned: false,
               backgroundColor: Colors.transparent,
               elevation: 0,
               automaticallyImplyLeading: false,
@@ -120,7 +120,7 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
               SliverAppBar(
                 expandedHeight: 220,
                 floating: false,
-                pinned: true,
+                pinned: false,
                 backgroundColor: Colors.transparent,
                 elevation: 0,
                 automaticallyImplyLeading: false,
@@ -225,7 +225,7 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
                       // Logout Button
                       _buildLogoutButton(),
 
-                      const SizedBox(height: 32),
+                      const SizedBox(height: 120),
                     ],
                   ),
                 ),
@@ -233,56 +233,6 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
             ],
           );
         },
-      ),
-    );
-  }
-
-  Widget _buildProfileHeader(Map<String, dynamic> data) {
-    final fullName = data['full_name'] ?? 'Provider';
-    final email = data['email'] ?? '';
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Colors.green[400]!, Colors.green[600]!],
-        ),
-      ),
-      child: Column(
-        children: [
-          CircleAvatar(
-            radius: 50,
-            backgroundColor: Colors.white,
-            child: Text(
-              fullName.isNotEmpty ? fullName[0].toUpperCase() : 'P',
-              style: TextStyle(
-                fontSize: 40,
-                fontWeight: FontWeight.bold,
-                color: Colors.green[700],
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            fullName,
-            style: const TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            email,
-            style: const TextStyle(
-              fontSize: 14,
-              color: Colors.white70,
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -769,8 +719,24 @@ class _ProviderProfilePageState extends State<ProviderProfilePage> {
           );
 
           if (confirm == true && context.mounted) {
+            // Show loading indicator
+            showDialog(
+              context: context,
+              barrierDismissible: false,
+              builder: (context) => const Center(
+                child: CircularProgressIndicator(),
+              ),
+            );
+
             await _authController.signOut();
-            Navigator.pushNamedAndRemoveUntil(context, '/', (route) => false);
+
+            // Navigate to user type page
+            if (mounted) {
+              Navigator.of(context).pushNamedAndRemoveUntil(
+                '/user-type',
+                (route) => false,
+              );
+            }
           }
         },
         icon: const Icon(Icons.logout),

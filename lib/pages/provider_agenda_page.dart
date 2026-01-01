@@ -111,7 +111,7 @@ class _ProviderAgendaPageState extends State<ProviderAgendaPage> {
             SliverAppBar(
               expandedHeight: 120,
               floating: false,
-              pinned: true,
+              pinned: false,
               backgroundColor: Colors.transparent,
               elevation: 0,
               automaticallyImplyLeading: false,
@@ -178,7 +178,7 @@ class _ProviderAgendaPageState extends State<ProviderAgendaPage> {
           SliverAppBar(
             expandedHeight: 120,
             floating: false,
-            pinned: true,
+            pinned: false,
             backgroundColor: Colors.transparent,
             elevation: 0,
             automaticallyImplyLeading: false,
@@ -586,7 +586,7 @@ class _ProviderAgendaPageState extends State<ProviderAgendaPage> {
                       );
                     },
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 120),
                 ],
               ),
             ),

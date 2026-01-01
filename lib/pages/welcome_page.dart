@@ -1,55 +1,60 @@
 import 'package:flutter/material.dart';
-import 'dart:math' as math;
 
 class WelcomePage extends StatefulWidget {
+  const WelcomePage({super.key});
+
   @override
-  _WelcomePageState createState() => _WelcomePageState();
+  State<WelcomePage> createState() => _WelcomePageState();
 }
 
-class _WelcomePageState extends State<WelcomePage> with TickerProviderStateMixin {
+class _WelcomePageState extends State<WelcomePage>
+    with TickerProviderStateMixin {
   late AnimationController _floatController;
   late AnimationController _buttonController;
   late Animation<double> _buttonScaleAnimation;
   late AnimationController _pageTransitionController;
   late Animation<double> _pageOpacity;
 
+  // Images from the pictures folder (wlc1-wlc8)
   final List<String> cardImages = [
-    'pictures/hair_styling.jpg',
-    'pictures/spa.jpg',
-    'pictures/nail.jpg',
-    'pictures/makeup.jpg',
-    'pictures/logo.jpg',
-    'pictures/hair_styling.jpg',
-    'pictures/spa.jpg',
-    'pictures/nail.jpg',
+    'pictures/wlc1.jpg',
+    'pictures/wlc2.jpg',
+    'pictures/wlc3.jpg',
+    'pictures/wlc4.jpg',
+    'pictures/wlc5.jpg',
+    'pictures/wlc6.jpg',
+    'pictures/wlc7.jpg',
+    'pictures/wlc8.jpg',
   ];
 
   @override
   void initState() {
     super.initState();
+
+    // Float controller for gentle floating animation
     _floatController = AnimationController(
-      duration: Duration(seconds: 3),
+      duration: const Duration(seconds: 3),
       vsync: this,
     )..repeat(reverse: true);
-    
+
     _buttonController = AnimationController(
-      duration: Duration(milliseconds: 1500),
+      duration: const Duration(milliseconds: 1500),
       vsync: this,
     )..repeat(reverse: true);
-    
+
     _buttonScaleAnimation = Tween<double>(begin: 1.0, end: 1.03).animate(
       CurvedAnimation(parent: _buttonController, curve: Curves.easeInOut),
     );
-    
+
     _pageTransitionController = AnimationController(
-      duration: Duration(milliseconds: 1200),
+      duration: const Duration(milliseconds: 1200),
       vsync: this,
     );
-    
+
     _pageOpacity = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(parent: _pageTransitionController, curve: Curves.easeIn),
     );
-    
+
     _pageTransitionController.forward();
   }
 
@@ -64,10 +69,10 @@ class _WelcomePageState extends State<WelcomePage> with TickerProviderStateMixin
   @override
   Widget build(BuildContext context) {
     final screenSize = MediaQuery.of(context).size;
-    
+
     return Scaffold(
       body: Container(
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
@@ -86,95 +91,166 @@ class _WelcomePageState extends State<WelcomePage> with TickerProviderStateMixin
             children: [
               // Diagonal floating cards background
               _buildDiagonalCards(screenSize),
-              
+
+              // Dark gradient overlay for better text readability
+              Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.black.withOpacity(0.3),
+                      Colors.black.withOpacity(0.1),
+                      Colors.black.withOpacity(0.5),
+                      Colors.black.withOpacity(0.85),
+                    ],
+                    stops: const [0.0, 0.3, 0.6, 1.0],
+                  ),
+                ),
+              ),
+
+              // Centered Logo
+              Positioned(
+                top: screenSize.height * 0.12,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: Container(
+                    width: 160,
+                    height: 160,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: Colors.white.withOpacity(0.3),
+                        width: 3,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.purple.withOpacity(0.5),
+                          blurRadius: 40,
+                          spreadRadius: 8,
+                        ),
+                      ],
+                    ),
+                    child: ClipOval(
+                      child: Image.asset(
+                        'pictures/logo.jpg',
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Container(
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: LinearGradient(
+                                colors: [
+                                  Colors.purple[700]!,
+                                  Colors.pink[400]!,
+                                ],
+                              ),
+                            ),
+                            child: const Icon(
+                              Icons.spa,
+                              size: 60,
+                              color: Colors.white,
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
               // Main content
               SafeArea(
+                left: false,
+                right: false,
                 child: Column(
                   children: [
-                    Spacer(flex: 18),
-                    
+                    const Spacer(flex: 12),
+
                     // Main text content
                     Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 30),
+                      padding: const EdgeInsets.only(left: 0, right: 150),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            'Explore,',
-                            style: TextStyle(
-                              fontSize: 44,
-                              fontWeight: FontWeight.w500,
-                              color: Colors.white,
-                              height: 1.1,
-                              letterSpacing: -0.5,
+                          ShaderMask(
+                            shaderCallback: (bounds) => const LinearGradient(
+                              colors: [
+                                Colors.white,
+                                Color(0xFFE0E0E0),
+                              ],
+                            ).createShader(bounds),
+                            child: const Text(
+                              'Explore',
+                              style: TextStyle(
+                                fontSize: 48,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                                height: 1.15,
+                                letterSpacing: -1,
+                              ),
                             ),
                           ),
-                          Text(
-                            'discover,',
-                            style: TextStyle(
-                              fontSize: 44,
-                              fontWeight: FontWeight.w500,
-                              color: Colors.white,
-                              height: 1.1,
-                              letterSpacing: -0.5,
+                          ShaderMask(
+                            shaderCallback: (bounds) => const LinearGradient(
+                              colors: [
+                                Color(0xFFB794F4),
+                                Color(0xFFE879F9),
+                              ],
+                            ).createShader(bounds),
+                            child: const Text(
+                              'Discover',
+                              style: TextStyle(
+                                fontSize: 48,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                                height: 1.15,
+                                letterSpacing: -1,
+                              ),
                             ),
                           ),
-                          Row(
-                            children: [
-                              Text(
-                                'book ',
-                                style: TextStyle(
-                                  fontSize: 44,
-                                  fontWeight: FontWeight.w500,
-                                  color: Colors.white,
-                                  height: 1.1,
-                                  letterSpacing: -0.5,
-                                ),
+                          ShaderMask(
+                            shaderCallback: (bounds) => const LinearGradient(
+                              colors: [
+                                Color(0xFFF472B6),
+                                Color(0xFFFB7185),
+                              ],
+                            ).createShader(bounds),
+                            child: const Text(
+                              'Book',
+                              style: TextStyle(
+                                fontSize: 48,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                                height: 1.15,
+                                letterSpacing: -1,
                               ),
-                              ShaderMask(
-                                shaderCallback: (bounds) => LinearGradient(
-                                  colors: [
-                                    Color(0xFF8B5CF6),
-                                    Color(0xFFD946EF),
-                                    Color(0xFFF472B6),
-                                  ],
-                                ).createShader(bounds),
-                                child: Text(
-                                  'Glow',
-                                  style: TextStyle(
-                                    fontSize: 44,
-                                    fontWeight: FontWeight.w700,
-                                    color: Colors.white,
-                                    height: 1.1,
-                                    letterSpacing: -0.5,
-                                  ),
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
-                          
-                          SizedBox(height: 24),
-                          
+                          const SizedBox(height: 20),
+
                           // Description text
                           Text(
-                            'Find the best beauty professionals\nnear you. Book appointments with\ntop-rated salons and spas.',
+                            'Find the best beauty\nprofessionals near you.\nBook appointments with\ntop-rated salons and spas.',
                             style: TextStyle(
-                              fontSize: 15,
-                              color: Colors.white.withOpacity(0.6),
+                              fontSize: 16,
+                              color: Colors.white.withOpacity(0.7),
                               fontWeight: FontWeight.w400,
-                              height: 1.6,
-                              letterSpacing: 0.3,
+                              height: 1.5,
+                              letterSpacing: 0.2,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    
-                    Spacer(flex: 1),
-                    
+
+                    const Spacer(flex: 1),
+
                     // Get Started Button
                     Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 40, vertical: 40),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 40, vertical: 40),
                       child: ScaleTransition(
                         scale: _buttonScaleAnimation,
                         child: GestureDetector(
@@ -186,7 +262,7 @@ class _WelcomePageState extends State<WelcomePage> with TickerProviderStateMixin
                             height: 52,
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(26),
-                              gradient: LinearGradient(
+                              gradient: const LinearGradient(
                                 colors: [
                                   Color(0xFF6366F1),
                                   Color(0xFF8B5CF6),
@@ -201,21 +277,20 @@ class _WelcomePageState extends State<WelcomePage> with TickerProviderStateMixin
                               children: [
                                 // Arrow circle
                                 Container(
-                                  margin: EdgeInsets.all(4),
+                                  margin: const EdgeInsets.all(4),
                                   width: 44,
                                   height: 44,
-                                  decoration: BoxDecoration(
+                                  decoration: const BoxDecoration(
                                     shape: BoxShape.circle,
                                     color: Color(0xFF1e1e3f),
                                   ),
-                                  child: Icon(
+                                  child: const Icon(
                                     Icons.arrow_forward,
                                     color: Colors.white,
                                     size: 20,
                                   ),
                                 ),
-                                
-                                Expanded(
+                                const Expanded(
                                   child: Center(
                                     child: Text(
                                       'Get started',
@@ -228,8 +303,8 @@ class _WelcomePageState extends State<WelcomePage> with TickerProviderStateMixin
                                     ),
                                   ),
                                 ),
-                                
-                                SizedBox(width: 54), // Balance the arrow on the left
+                                const SizedBox(
+                                    width: 54), // Balance the arrow on the left
                               ],
                             ),
                           ),
@@ -251,11 +326,11 @@ class _WelcomePageState extends State<WelcomePage> with TickerProviderStateMixin
       animation: _floatController,
       builder: (context, child) {
         final floatOffset = _floatController.value * 8;
-        
+
         return Opacity(
-          opacity: 0.6, // Make cards appear more in background
+          opacity: 0.6,
           child: Transform.rotate(
-            angle: -0.55, // More inclined to the right
+            angle: -0.55,
             child: Transform.translate(
               offset: Offset(160, -280 + floatOffset),
               child: SizedBox(
@@ -278,12 +353,11 @@ class _WelcomePageState extends State<WelcomePage> with TickerProviderStateMixin
 
   Widget _buildFloatingCard(int index, Size screenSize) {
     final imageIndex = index % cardImages.length;
-    final column = index % 3; // 0, 1, 2 for left, center, right
-    
-    // Gradient shadow: less on left, more on right
-    final shadowOpacity = 0.15 + (column * 0.15); // 0.15, 0.30, 0.45
-    final blurRadius = 8.0 + (column * 8.0); // 8, 16, 24
-    
+    final column = index % 3;
+
+    final shadowOpacity = 0.15 + (column * 0.15);
+    final blurRadius = 8.0 + (column * 8.0);
+
     return Container(
       width: (screenSize.width - 80) / 3,
       height: ((screenSize.width - 80) / 3) * 1.4,
@@ -294,7 +368,7 @@ class _WelcomePageState extends State<WelcomePage> with TickerProviderStateMixin
             color: Colors.black.withOpacity(shadowOpacity),
             blurRadius: blurRadius,
             spreadRadius: 1,
-            offset: Offset(column * 3.0, column * 2.0), // Shadow offset increases to the right
+            offset: Offset(column * 3.0, column * 2.0),
           ),
         ],
       ),
@@ -308,7 +382,7 @@ class _WelcomePageState extends State<WelcomePage> with TickerProviderStateMixin
               fit: BoxFit.cover,
               errorBuilder: (context, error, stackTrace) {
                 return Container(
-                  decoration: BoxDecoration(
+                  decoration: const BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
@@ -318,7 +392,7 @@ class _WelcomePageState extends State<WelcomePage> with TickerProviderStateMixin
                       ],
                     ),
                   ),
-                  child: Icon(
+                  child: const Icon(
                     Icons.spa,
                     size: 40,
                     color: Colors.white24,
@@ -326,7 +400,6 @@ class _WelcomePageState extends State<WelcomePage> with TickerProviderStateMixin
                 );
               },
             ),
-            // Dark overlay for better visibility of text
             Container(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
@@ -344,14 +417,4 @@ class _WelcomePageState extends State<WelcomePage> with TickerProviderStateMixin
       ),
     );
   }
-}
-
-class CategoryCard {
-  final String title;
-  final String imagePath;
-
-  CategoryCard({
-    required this.title,
-    required this.imagePath,
-  });
 }

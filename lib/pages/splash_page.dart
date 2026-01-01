@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'dart:math' as math;
+import 'dart:async';
+import '../firebase_options.dart';
+import '../controllers/notification_controller.dart';
 
 class SplashPage extends StatefulWidget {
   @override
@@ -12,10 +16,14 @@ class _SplashPageState extends State<SplashPage> with TickerProviderStateMixin {
   late AnimationController _dotController;
   late Animation<double> _logoScale;
   late Animation<double> _textFade;
+  bool _firebaseReady = false;
 
   @override
   void initState() {
     super.initState();
+    
+    // Initialize Firebase in background
+    _initializeFirebase();
     
     // Logo scale animation
     _logoScaleController = AnimationController(
@@ -46,16 +54,49 @@ class _SplashPageState extends State<SplashPage> with TickerProviderStateMixin {
       _textFadeController.forward();
     });
     
-    // Auto-navigate after 2 seconds
-    Future.delayed(Duration(seconds: 2), () {
-      if (mounted) {
-        Navigator.pushReplacementNamed(
-          context,
-          '/welcome',
-          arguments: 'fade',
+    // Navigate after minimum 2.5 seconds AND Firebase is ready
+    Future.delayed(Duration(milliseconds: 2500), () {
+      _navigateWhenReady();
+    });
+  }
+
+  Future<void> _initializeFirebase() async {
+    try {
+      if (Firebase.apps.isEmpty) {
+        await Firebase.initializeApp(
+          options: DefaultFirebaseOptions.currentPlatform,
         );
       }
+      // Start notification checker
+      _startNotificationChecker();
+    } catch (e) {
+      // Ignore duplicate app errors
+      final errorString = e.toString().toLowerCase();
+      if (!errorString.contains('duplicate-app') && !errorString.contains('already exists')) {
+        debugPrint('Firebase init error: $e');
+      }
+    }
+    _firebaseReady = true;
+    _navigateWhenReady();
+  }
+
+  void _startNotificationChecker() {
+    final notificationController = NotificationController();
+    notificationController.checkUpcomingBookings();
+    Timer.periodic(const Duration(minutes: 10), (timer) {
+      notificationController.checkUpcomingBookings();
     });
+  }
+
+  void _navigateWhenReady() {
+    if (!mounted) return;
+    if (_firebaseReady && _logoScaleController.isCompleted) {
+      Navigator.pushReplacementNamed(
+        context,
+        '/welcome',
+        arguments: 'fade',
+      );
+    }
   }
 
   @override
