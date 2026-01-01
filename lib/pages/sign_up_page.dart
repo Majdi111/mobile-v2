@@ -118,6 +118,7 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
   }
 
   Future<void> _selectDateOfBirth() async {
+    final isProvider = userType == 'provider';
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: DateTime(2000),
@@ -127,11 +128,11 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
         return Theme(
           data: ThemeData(
             colorScheme: ColorScheme.dark(
-              primary: Color(0xFF0f3460),
-              surface: Color(0xFF1a1a3e),
+              primary: isProvider ? Color(0xFF0D9488) : Color(0xFF0f3460),
+              surface: isProvider ? Color(0xFF0a2e1f) : Color(0xFF1a1a3e),
               onSurface: Colors.white,
             ),
-            dialogBackgroundColor: Color(0xFF16213e),
+            dialogBackgroundColor: isProvider ? Color(0xFF0f3d2a) : Color(0xFF16213e),
             useMaterial3: true,
             textButtonTheme: TextButtonThemeData(
               style: TextButton.styleFrom(
@@ -150,6 +151,7 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
   }
 
   void _showGenderModal(BuildContext context) {
+    final isProvider = userType == 'provider';
     showDialog(
       context: context,
       builder: (context) => Dialog(
@@ -160,10 +162,10 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
           children: [
             Container(
               decoration: BoxDecoration(
-                color: Color(0xFF16213e),
+                color: isProvider ? Color(0xFF0f3d2a) : Color(0xFF16213e),
                 borderRadius: BorderRadius.circular(15),
                 border: Border.all(
-                  color: Colors.white.withOpacity(0.3),
+                  color: isProvider ? Color(0xFF0D9488).withOpacity(0.5) : Colors.white.withOpacity(0.3),
                   width: 1.5,
                 ),
                 boxShadow: [
@@ -398,17 +400,6 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
             Color(0xFF0a2e1f),
             Color(0xFF0f3d2a),
             Color(0xFF155a4d),
-            Color(0xFF1a7561),
-          ];
-
-    // Button gradient colors (darker shade)
-    List<Color> buttonGradientColors = userType == 'client'
-        ? [
-            Color(0xFF0f3460),
-            Color(0xFF533483),
-          ]
-        : [
-            Color(0xFF0d4a3a),
             Color(0xFF1a7561),
           ];
 
@@ -1268,7 +1259,7 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
                             _HoverButton(
                               onPressed: isGettingLocation ? null : _getShopLocation,
                               isLoading: isGettingLocation,
-                              gradientColors: buttonGradientColors,
+                              userType: userType,
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
@@ -1307,13 +1298,13 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
                     _HoverButton(
                       onPressed: isLoading ? null : _handleSignUp,
                       isLoading: isLoading,
-                      gradientColors: buttonGradientColors,
+                      userType: userType,
                       child: isLoading
                           ? SizedBox(
                               width: 24,
                               height: 24,
                               child: CircularProgressIndicator(
-                                strokeWidth: 3,
+                                strokeWidth: 2.5,
                                 valueColor: AlwaysStoppedAnimation<Color>(
                                   Colors.white,
                                 ),
@@ -1325,7 +1316,7 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
                                 Text(
                                   'Create Account',
                                   style: TextStyle(
-                                    fontSize: 17,
+                                    fontSize: 18,
                                     fontWeight: FontWeight.w800,
                                     color: Colors.white,
                                     letterSpacing: 0.6,
@@ -1335,7 +1326,7 @@ class _SignUpPageState extends State<SignUpPage> with TickerProviderStateMixin {
                                 Icon(
                                   Icons.arrow_forward_rounded,
                                   color: Colors.white,
-                                  size: 20,
+                                  size: 22,
                                 ),
                               ],
                             ),
@@ -1384,13 +1375,13 @@ class _HoverButton extends StatefulWidget {
   final VoidCallback? onPressed;
   final Widget child;
   final bool isLoading;
-  final List<Color>? gradientColors;
+  final String userType;
 
   const _HoverButton({
     required this.onPressed,
     required this.child,
     this.isLoading = false,
-    this.gradientColors,
+    this.userType = 'client',
   });
 
   @override
@@ -1427,6 +1418,10 @@ class _HoverButtonState extends State<_HoverButton>
 
   @override
   Widget build(BuildContext context) {
+    final isClient = widget.userType == 'client';
+    final buttonColor = isClient ? Color(0xFF1e1e3f) : Color(0xFF0a4d3c);
+    final borderColor = isClient ? Colors.white.withOpacity(0.3) : Color(0xFF0D9488).withOpacity(0.5);
+    
     return MouseRegion(
       cursor: widget.onPressed == null
           ? SystemMouseCursors.forbidden
@@ -1441,35 +1436,28 @@ class _HoverButtonState extends State<_HoverButton>
         scale: _scaleAnimation,
         child: GestureDetector(
           onTap: widget.isLoading ? null : widget.onPressed,
-          child: SizedBox(
-            height: 56,
-            width: double.infinity,
-            child: Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(18),
-                gradient: LinearGradient(
-                  colors: widget.gradientColors ?? [
-                    Color(0xFF0f3460),
-                    Color(0xFF533483),
+          child: Center(
+            child: SizedBox(
+              height: 52,
+              width: 220,
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(26),
+                  color: buttonColor,
+                  border: Border.all(
+                    color: borderColor,
+                    width: 2,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: buttonColor.withOpacity(0.5),
+                      blurRadius: 20,
+                      spreadRadius: 3,
+                    ),
                   ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.3),
-                    blurRadius: 20,
-                    spreadRadius: 3,
-                  ),
-                  BoxShadow(
-                    color: Colors.white.withOpacity(0.1),
-                    blurRadius: 10,
-                    spreadRadius: -3,
-                    offset: const Offset(0, -2),
-                  ),
-                ],
+                child: Center(child: widget.child),
               ),
-              child: Center(child: widget.child),
             ),
           ),
         ),

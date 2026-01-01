@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'dart:async';
 import '../controllers/auth_controller.dart';
@@ -28,6 +29,12 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
   @override
   void initState() {
     super.initState();
+    // Set status bar style
+    SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.light,
+    ));
+    
     // Update booking statuses on dashboard load
     _bookingController.updateBookingStatusesBasedOnTime();
 
@@ -53,193 +60,101 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F7),
+      backgroundColor: const Color(0xFFF8FAFC),
       body: CustomScrollView(
+        physics: const BouncingScrollPhysics(),
         slivers: [
-          // Modern App Bar with rounded bottom
-          SliverAppBar(
-            expandedHeight: 120,
-            floating: false,
-            pinned: false,
-            backgroundColor: Colors.transparent,
-            elevation: 0,
-            automaticallyImplyLeading: false,
-            flexibleSpace: FlexibleSpaceBar(
-              background: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      Color(0xFF0a7561),
-                      Color(0xFF155a4d),
-                      Color(0xFF1a9d6f),
-                    ],
-                    stops: [0.0, 0.5, 1.0],
-                  ),
-                  borderRadius: const BorderRadius.only(
-                    bottomLeft: Radius.circular(28),
-                    bottomRight: Radius.circular(28),
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Color(0xFF1a7561).withValues(alpha: 0.3),
-                      blurRadius: 16,
-                      spreadRadius: 2,
-                      offset: const Offset(0, 8),
-                    ),
-                  ],
+          // Modern Hero Header
+          SliverToBoxAdapter(
+            child: Container(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color(0xFF0D9488), Color(0xFF14B8A6), Color(0xFF2DD4BF)],
                 ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                borderRadius: BorderRadius.only(
+                  bottomLeft: Radius.circular(32),
+                  bottomRight: Radius.circular(32),
+                ),
+              ),
+              child: SafeArea(
+                bottom: false,
+                child: Stack(
                   children: [
+                    // Decorative circles
+                    Positioned(
+                      top: -80,
+                      right: -80,
+                      child: Container(
+                        width: 250,
+                        height: 250,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white.withValues(alpha: 0.1),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      bottom: 20,
+                      left: -60,
+                      child: Container(
+                        width: 180,
+                        height: 180,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white.withValues(alpha: 0.08),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      top: 40,
+                      right: 60,
+                      child: Container(
+                        width: 60,
+                        height: 60,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white.withValues(alpha: 0.1),
+                        ),
+                      ),
+                    ),
+                    // Content
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Dashboard',
-                                style: TextStyle(
-                                  fontSize: 28,
-                                  fontWeight: FontWeight.w900,
-                                  color: Colors.white,
-                                  letterSpacing: -0.5,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                'Provider Panel',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  color: Colors.white70,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ],
-                          ),
-                          Row(
-                            children: [
-                              StreamBuilder<List<Map<String, dynamic>>>(
-                                stream: _notificationController
-                                    .getUserNotifications(user.uid),
-                                builder: (context, snapshot) {
-                                  final unreadCount = (snapshot.data ?? [])
-                                      .where((n) => n['is_read'] == false)
-                                      .length;
-                                  return GestureDetector(
-                                    onTap: () {
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (context) =>
-                                              const ProviderNotificationsPage(),
-                                        ),
-                                      );
-                                    },
-                                    child: Stack(
-                                      children: [
-                                        Container(
-                                          width: 48,
-                                          height: 48,
-                                          decoration: BoxDecoration(
-                                            color: Colors.white
-                                                .withValues(alpha: 0.2),
-                                            borderRadius:
-                                                BorderRadius.circular(12),
-                                          ),
-                                          child: const Icon(
-                                            Icons.notifications_rounded,
-                                            color: Colors.white,
-                                            size: 24,
-                                          ),
-                                        ),
-                                        if (unreadCount > 0)
-                                          Positioned(
-                                            top: 0,
-                                            right: 0,
-                                            child: Container(
-                                              padding: const EdgeInsets.all(4),
-                                              decoration: BoxDecoration(
-                                                color: Colors.red,
-                                                borderRadius:
-                                                    BorderRadius.circular(10),
-                                              ),
-                                              child: Text(
-                                                unreadCount.toString(),
-                                                style: const TextStyle(
-                                                  color: Colors.white,
-                                                  fontSize: 10,
-                                                  fontWeight: FontWeight.bold,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                      ],
-                                    ),
-                                  );
-                                },
-                              ),
-                              const SizedBox(width: 12),
-                              GestureDetector(
-                                onTap: () {
-                                  Navigator.pushNamedAndRemoveUntil(
-                                      context, '/user-type', (route) => false);
-                                  _authController.signOut();
-                                },
-                                child: Container(
-                                  width: 48,
-                                  height: 48,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white
-                                        .withValues(alpha: 0.2),
-                                    borderRadius:
-                                        BorderRadius.circular(12),
-                                  ),
-                                  child: const Icon(
-                                    Icons.logout_rounded,
-                                    color: Colors.white,
-                                    size: 24,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
+                          // Header Row
+                          _buildHeaderRow(user.uid),
+                          const SizedBox(height: 24),
+                          // Welcome Card
+                          _buildWelcomeCard(user.uid),
                         ],
                       ),
                     ),
                   ],
                 ),
               ),
-              titlePadding: const EdgeInsets.only(left: 20, bottom: 16),
-              title: null,
             ),
           ),
 
           // Main Content
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SizedBox(height: 24),
 
-                  // Welcome Section with Avatar
-                  _buildWelcomeSection(user.uid),
-                  const SizedBox(height: 28),
-
                   // Statistics Cards Section
                   _buildStatisticsSection(user.uid),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 28),
 
                   // Quick Actions
                   _buildQuickActionsSection(),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 28),
 
                   // Pending Confirmations Section
                   _buildPendingConfirmations(user.uid),
@@ -247,7 +162,7 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
 
                   // Today's Schedule Section
                   _buildTodaysSchedule(user.uid),
-                  const SizedBox(height: 120),
+                  const SizedBox(height: 100),
                 ],
               ),
             ),
@@ -257,107 +172,206 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
     );
   }
 
-  // Welcome Section with Avatar
-  Widget _buildWelcomeSection(String uid) {
+  Widget _buildHeaderRow(String uid) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        // Logo/Brand
+        Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.2),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.3),
+                  width: 1.5,
+                ),
+              ),
+              child: const Icon(
+                Icons.spa_rounded,
+                color: Colors.white,
+                size: 24,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'GLOW PRO',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                    letterSpacing: 1,
+                  ),
+                ),
+                Text(
+                  'Provider Dashboard',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: Colors.white.withValues(alpha: 0.85),
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        // Actions
+        Row(
+          children: [
+            StreamBuilder<List<Map<String, dynamic>>>(
+              stream: _notificationController.getUserNotifications(uid),
+              builder: (context, snapshot) {
+                final unreadCount =
+                    (snapshot.data ?? []).where((n) => n['is_read'] == false).length;
+                return _buildHeaderIconButton(
+                  icon: Icons.notifications_rounded,
+                  badge: unreadCount > 0 ? unreadCount : null,
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const ProviderNotificationsPage()),
+                  ),
+                );
+              },
+            ),
+            const SizedBox(width: 12),
+            _buildHeaderIconButton(
+              icon: Icons.logout_rounded,
+              onTap: () {
+                Navigator.pushNamedAndRemoveUntil(context, '/user-type', (route) => false);
+                _authController.signOut();
+              },
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildHeaderIconButton({
+    required IconData icon,
+    int? badge,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Stack(
+        children: [
+          Container(
+            width: 46,
+            height: 46,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.2),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.3),
+                width: 1,
+              ),
+            ),
+            child: Icon(icon, color: Colors.white, size: 22),
+          ),
+          if (badge != null)
+            Positioned(
+              top: 0,
+              right: 0,
+              child: Container(
+                padding: const EdgeInsets.all(5),
+                decoration: const BoxDecoration(
+                  color: Color(0xFFFF6B6B),
+                  shape: BoxShape.circle,
+                ),
+                child: Text(
+                  badge > 9 ? '9+' : badge.toString(),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildWelcomeCard(String uid) {
     return StreamBuilder<DocumentSnapshot>(
       stream: _db.collection('providers').doc(uid).snapshots(),
       builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const SizedBox(
-            height: 80,
-            child: Center(child: CircularProgressIndicator()),
-          );
-        }
-
         final data = snapshot.data?.data() as Map<String, dynamic>? ?? {};
         final fullName = data['full_name'] ?? 'Provider';
-        final email = data['email'] ?? 'welcome@app.com';
-        final firstLetter =
-            fullName.isNotEmpty ? fullName[0].toUpperCase() : 'P';
+        final firstName = fullName.split(' ').first;
 
         return Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.grey[200],
-            borderRadius: BorderRadius.circular(28),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.12),
-                blurRadius: 24,
-                spreadRadius: 2,
-                offset: const Offset(0, 8),
-              ),
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.06),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-            ],
+            color: Colors.white.withValues(alpha: 0.15),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.2),
+              width: 1,
+            ),
           ),
           child: Row(
             children: [
-              Container(
-                width: 70,
-                height: 70,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [Colors.green[400]!, Colors.green[600]!],
-                  ),
-                  borderRadius: BorderRadius.circular(20),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.green.withValues(alpha: 0.2),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Center(
-                  child: Text(
-                    firstLetter,
-                    style: const TextStyle(
-                      fontSize: 32,
-                      fontWeight: FontWeight.w900,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Welcome back!',
+                      _getGreeting(),
                       style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey[500],
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 0.3,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      fullName,
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.grey[900],
+                        fontSize: 13,
+                        color: Colors.white.withValues(alpha: 0.9),
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      email,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey[600],
-                        fontWeight: FontWeight.w500,
+                      firstName,
+                      style: const TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                        letterSpacing: -0.5,
                       ),
                     ),
                   ],
+                ),
+              ),
+              Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Colors.white.withValues(alpha: 0.3),
+                      Colors.white.withValues(alpha: 0.1),
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.4),
+                    width: 2,
+                  ),
+                ),
+                child: Center(
+                  child: Text(
+                    fullName.isNotEmpty ? fullName[0].toUpperCase() : 'P',
+                    style: const TextStyle(
+                      fontSize: 32,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -367,130 +381,148 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
     );
   }
 
+  String _getGreeting() {
+    final hour = DateTime.now().hour;
+    if (hour < 12) return '🌅 Good Morning,';
+    if (hour < 17) return '☀️ Good Afternoon,';
+    return '🌙 Good Evening,';
+  }
+
   // Statistics Section with 4 Cards
   Widget _buildStatisticsSection(String uid) {
-    return StreamBuilder<DocumentSnapshot>(
-      stream: _db.collection('providers').doc(uid).snapshots(),
-      builder: (context, providerSnapshot) {
-        return StreamBuilder<QuerySnapshot>(
-          stream: _db
-              .collection('bookings')
-              .where('provider_id', isEqualTo: uid)
-              .snapshots(),
-          builder: (context, bookingsSnapshot) {
-            // Calculate statistics
-            double todayRevenue = 0;
-            int totalClients = 0;
-            int todayBookings = 0;
-            Set<String> uniqueClients = {};
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF0D9488), Color(0xFF14B8A6)],
+                ),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Icon(Icons.analytics_rounded, size: 18, color: Colors.white),
+            ),
+            const SizedBox(width: 12),
+            const Text(
+              'Statistics',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF1E293B),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        StreamBuilder<DocumentSnapshot>(
+          stream: _db.collection('providers').doc(uid).snapshots(),
+          builder: (context, providerSnapshot) {
+            return StreamBuilder<QuerySnapshot>(
+              stream: _db
+                  .collection('bookings')
+                  .where('provider_id', isEqualTo: uid)
+                  .snapshots(),
+              builder: (context, bookingsSnapshot) {
+                // Calculate statistics
+                double todayRevenue = 0;
+                int totalClients = 0;
+                int todayBookings = 0;
+                Set<String> uniqueClients = {};
 
-            if (bookingsSnapshot.hasData) {
-              final now = DateTime.now();
-              final todayStart = DateTime(now.year, now.month, now.day);
-              final todayEnd = todayStart.add(const Duration(days: 1));
+                if (bookingsSnapshot.hasData) {
+                  final now = DateTime.now();
+                  final todayStart = DateTime(now.year, now.month, now.day);
+                  final todayEnd = todayStart.add(const Duration(days: 1));
 
-              for (var doc in bookingsSnapshot.data!.docs) {
-                final data = doc.data() as Map<String, dynamic>;
-                final bookingDate =
-                    (data['booking_date'] as Timestamp).toDate();
+                  for (var doc in bookingsSnapshot.data!.docs) {
+                    final data = doc.data() as Map<String, dynamic>;
+                    final bookingDate =
+                        (data['booking_date'] as Timestamp).toDate();
 
-                // Count completed bookings for today's revenue only
-                if (data['status'] == 'completed' &&
-                    bookingDate.isAfter(todayStart) &&
-                    bookingDate.isBefore(todayEnd)) {
-                  todayRevenue += (data['price'] ?? 0).toDouble();
+                    // Count completed bookings for today's revenue only
+                    if (data['status'] == 'completed' &&
+                        bookingDate.isAfter(todayStart) &&
+                        bookingDate.isBefore(todayEnd)) {
+                      todayRevenue += (data['price'] ?? 0).toDouble();
+                    }
+
+                    // Count unique clients
+                    if (data['client_id'] != null) {
+                      uniqueClients.add(data['client_id']);
+                    }
+
+                    // Count confirmed bookings for today only
+                    if (data['status'] == 'confirmed' &&
+                        bookingDate.isAfter(todayStart) &&
+                        bookingDate.isBefore(todayEnd)) {
+                      todayBookings++;
+                    }
+                  }
+                  totalClients = uniqueClients.length;
                 }
 
-                // Count unique clients
-                if (data['client_id'] != null) {
-                  uniqueClients.add(data['client_id']);
-                }
+                // Get provider rating
+                final providerData =
+                    providerSnapshot.data?.data() as Map<String, dynamic>? ?? {};
+                final rating = (providerData['rating'] ?? 0.0).toDouble();
+                final totalReviews = providerData['rating_count'] ?? 0;
 
-                // Count confirmed bookings for today only
-                if (data['status'] == 'confirmed' &&
-                    bookingDate.isAfter(todayStart) &&
-                    bookingDate.isBefore(todayEnd)) {
-                  todayBookings++;
-                }
-              }
-              totalClients = uniqueClients.length;
-            }
-
-            // Get provider rating
-            final providerData =
-                providerSnapshot.data?.data() as Map<String, dynamic>? ?? {};
-            final rating = (providerData['rating'] ?? 0.0).toDouble();
-            final totalReviews = providerData['rating_count'] ?? 0;
-
-            return Column(
-              children: [
-                Row(
+                return Column(
                   children: [
-                    Expanded(
-                      child: _buildStatCard(
-                        icon: Icons.attach_money,
-                        label: "Today's Revenue",
-                        value: '${todayRevenue.toStringAsFixed(0)} TND',
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [Colors.green[400]!, Colors.green[600]!],
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _buildStatCard(
+                            icon: Icons.payments_rounded,
+                            label: "Today's Revenue",
+                            value: '${todayRevenue.toStringAsFixed(0)} TND',
+                            gradientColors: [const Color(0xFF10B981), const Color(0xFF059669)],
+                          ),
                         ),
-                      ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _buildStatCard(
+                            icon: Icons.people_rounded,
+                            label: 'Total Clients',
+                            value: totalClients.toString(),
+                            gradientColors: [const Color(0xFF0D9488), const Color(0xFF0F766E)],
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _buildStatCard(
-                        icon: Icons.people,
-                        label: 'Total Clients',
-                        value: totalClients.toString(),
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [Colors.teal[400]!, Colors.teal[600]!],
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _buildStatCard(
+                            icon: Icons.star_rounded,
+                            label: 'Rating',
+                            value: '${rating.toStringAsFixed(1)} ($totalReviews)',
+                            gradientColors: [const Color(0xFFF59E0B), const Color(0xFFD97706)],
+                          ),
                         ),
-                      ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _buildStatCard(
+                            icon: Icons.event_available_rounded,
+                            label: "Today's Bookings",
+                            value: todayBookings.toString(),
+                            gradientColors: [const Color(0xFF14B8A6), const Color(0xFF0D9488)],
+                          ),
+                        ),
+                      ],
                     ),
                   ],
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _buildStatCard(
-                        icon: Icons.star,
-                        label: 'Rating',
-                        value: '${rating.toStringAsFixed(1)} ($totalReviews)',
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [Colors.amber[400]!, Colors.amber[600]!],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _buildStatCard(
-                        icon: Icons.event,
-                        label: "Today's Bookings",
-                        value: todayBookings.toString(),
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [
-                            Colors.lightGreen[400]!,
-                            Colors.lightGreen[600]!
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+                );
+              },
             );
           },
-        );
-      },
+        ),
+      ],
     );
   }
 
@@ -499,27 +531,31 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
     required IconData icon,
     required String label,
     required String value,
-    required LinearGradient gradient,
+    required List<Color> gradientColors,
   }) {
     return Container(
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        gradient: gradient,
-        borderRadius: BorderRadius.circular(28),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: gradientColors,
+        ),
+        borderRadius: BorderRadius.circular(22),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 16,
+            color: gradientColors[0].withValues(alpha: 0.35),
+            blurRadius: 12,
             offset: const Offset(0, 6),
           ),
         ],
       ),
-      padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 40,
-            height: 40,
+            width: 48,
+            height: 48,
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.25),
               borderRadius: BorderRadius.circular(14),
@@ -527,15 +563,15 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
             child: Icon(
               icon,
               color: Colors.white,
-              size: 20,
+              size: 24,
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 16),
           Text(
             value,
             style: const TextStyle(
               fontSize: 22,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w800,
               color: Colors.white,
             ),
           ),
@@ -543,10 +579,9 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
           Text(
             label,
             style: TextStyle(
-              fontSize: 11,
-              color: Colors.white.withOpacity(0.85),
+              fontSize: 12,
+              color: Colors.white.withValues(alpha: 0.85),
               fontWeight: FontWeight.w600,
-              letterSpacing: 0.2,
             ),
           ),
         ],
@@ -556,101 +591,137 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
 
   // Quick Actions Section
   Widget _buildQuickActionsSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Quick Actions',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w800,
-            color: Colors.grey[900],
-            letterSpacing: -0.3,
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: const Color(0xFF0D9488).withValues(alpha: 0.15),
+          width: 2,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF0D9488).withValues(alpha: 0.08),
+            blurRadius: 20,
+            offset: const Offset(0, 6),
           ),
-        ),
-        const SizedBox(height: 14),
-        Row(
-          children: [
-            Expanded(
-              child: _buildActionButton(
-                icon: Icons.add_business,
-                label: 'Add Service',
-                color: Colors.green[500]!,
-                onTap: () => Navigator.pushNamed(context, '/add-service'),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF0D9488), Color(0xFF14B8A6)],
+                  ),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(Icons.flash_on_rounded, size: 18, color: Colors.white),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _buildActionButton(
-                icon: Icons.event_note,
-                label: 'Agenda',
-                color: Colors.lightGreen[600]!,
-                onTap: () {
-                  if (widget.onTabChanged != null) {
-                    widget.onTabChanged!(2);
-                  } else {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const ProviderAgendaPage(),
-                      ),
-                    );
-                  }
-                },
+              const SizedBox(width: 12),
+              const Text(
+                'Quick Actions',
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF1E293B),
+                ),
               ),
-            ),
-          ],
-        ),
-      ],
+            ],
+          ),
+          const SizedBox(height: 18),
+          Row(
+            children: [
+              Expanded(
+                child: _buildActionButton(
+                  icon: Icons.add_business_rounded,
+                  label: 'Add Service',
+                  gradientColors: [const Color(0xFF10B981), const Color(0xFF059669)],
+                  onTap: () => Navigator.pushNamed(context, '/add-service'),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: _buildActionButton(
+                  icon: Icons.event_note_rounded,
+                  label: 'Agenda',
+                  gradientColors: [const Color(0xFF0D9488), const Color(0xFF0F766E)],
+                  onTap: () {
+                    if (widget.onTabChanged != null) {
+                      widget.onTabChanged!(2);
+                    } else {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const ProviderAgendaPage(),
+                        ),
+                      );
+                    }
+                  },
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
   Widget _buildActionButton({
     required IconData icon,
     required String label,
-    required Color color,
+    required List<Color> gradientColors,
     required VoidCallback onTap,
   }) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 18),
         decoration: BoxDecoration(
-          color: Colors.grey[200],
-          borderRadius: BorderRadius.circular(26),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.12),
-              blurRadius: 24,
-              spreadRadius: 2,
-              offset: const Offset(0, 8),
-            ),
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.06),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
-            ),
-          ],
+          gradient: LinearGradient(
+            colors: [
+              gradientColors[0].withValues(alpha: 0.1),
+              gradientColors[1].withValues(alpha: 0.1),
+            ],
+          ),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: gradientColors[0].withValues(alpha: 0.3),
+            width: 1.5,
+          ),
         ),
-        padding: const EdgeInsets.symmetric(vertical: 16),
         child: Column(
           children: [
             Container(
-              width: 48,
-              height: 48,
+              width: 50,
+              height: 50,
               decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.15),
+                gradient: LinearGradient(colors: gradientColors),
                 borderRadius: BorderRadius.circular(16),
+                boxShadow: [
+                  BoxShadow(
+                    color: gradientColors[0].withValues(alpha: 0.3),
+                    blurRadius: 8,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
               ),
-              child: Icon(icon, color: color, size: 24),
+              child: Icon(icon, color: Colors.white, size: 24),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             Text(
               label,
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 12,
+                fontSize: 13,
                 fontWeight: FontWeight.w700,
-                color: Colors.grey[800],
+                color: gradientColors[0],
               ),
             ),
           ],
@@ -661,117 +732,166 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
 
   // Pending Confirmations Section
   Widget _buildPendingConfirmations(String uid) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Pending Confirmations',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w800,
-            color: Colors.grey[800],
-          ),
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: const Color(0xFF0D9488).withValues(alpha: 0.15),
+          width: 2,
         ),
-        const SizedBox(height: 14),
-        StreamBuilder<QuerySnapshot>(
-          stream: _db
-              .collection('bookings')
-              .where('provider_id', isEqualTo: uid)
-              .where('status', isEqualTo: 'pending')
-              .snapshots(),
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-              return Container(
-                padding: const EdgeInsets.all(28),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF0D9488).withValues(alpha: 0.08),
+            blurRadius: 20,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
                 decoration: BoxDecoration(
-                  color: Colors.grey[200],
-                  borderRadius: BorderRadius.circular(28),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.12),
-                      blurRadius: 24,
-                      spreadRadius: 2,
-                      offset: const Offset(0, 8),
-                    ),
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.06),
-                      blurRadius: 12,
-                      spreadRadius: 1,
-                    ),
-                  ],
-                ),
-                child: Center(
-                  child: Column(
-                    children: [
-                      Icon(
-                        Icons.check_circle_outline,
-                        size: 48,
-                        color: Colors.grey[300],
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'No pending confirmations',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: Colors.grey[600],
-                        ),
-                      ),
-                    ],
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFFF59E0B), Color(0xFFD97706)],
                   ),
+                  borderRadius: BorderRadius.circular(10),
                 ),
-              );
-            }
-
-            // Sort bookings by date
-            final bookings = snapshot.data!.docs;
-            bookings.sort((a, b) {
-              final aDate = (a.data() as Map)['booking_date'] as Timestamp;
-              final bDate = (b.data() as Map)['booking_date'] as Timestamp;
-              return aDate.compareTo(bDate);
-            });
-
-            return ListView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: bookings.length,
-              itemBuilder: (context, index) {
-                final doc = bookings[index];
-                final data = doc.data() as Map<String, dynamic>;
-                final bookingDate =
-                    (data['booking_date'] as Timestamp).toDate();
-                final createdAt = data['created_at'] != null
-                    ? (data['created_at'] as Timestamp).toDate()
-                    : DateTime.now();
-                final timeAgo = _getTimeAgo(createdAt);
-
-                return Card(
-                  elevation: 0,
-                  margin: const EdgeInsets.only(bottom: 8),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(24),
+                child: const Icon(Icons.pending_actions_rounded, size: 18, color: Colors.white),
+              ),
+              const SizedBox(width: 12),
+              const Text(
+                'Pending Confirmations',
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF1E293B),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          StreamBuilder<QuerySnapshot>(
+            stream: _db
+                .collection('bookings')
+                .where('provider_id', isEqualTo: uid)
+                .where('status', isEqualTo: 'pending')
+                .snapshots(),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(20),
+                    child: CircularProgressIndicator(color: Color(0xFF0D9488)),
                   ),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: Colors.grey[200],
-                      borderRadius: BorderRadius.circular(24),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.12),
-                          blurRadius: 24,
-                          spreadRadius: 2,
-                          offset: const Offset(0, 8),
+                );
+              }
+              if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+                return Container(
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        const Color(0xFF0D9488).withValues(alpha: 0.05),
+                        const Color(0xFF14B8A6).withValues(alpha: 0.05),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                      color: const Color(0xFF0D9488).withValues(alpha: 0.1),
+                      width: 1.5,
+                    ),
+                  ),
+                  child: Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Container(
+                          width: 60,
+                          height: 60,
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                const Color(0xFF10B981).withValues(alpha: 0.2),
+                                const Color(0xFF059669).withValues(alpha: 0.2),
+                              ],
+                            ),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.check_circle_rounded,
+                            size: 32,
+                            color: Color(0xFF10B981),
+                          ),
                         ),
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.06),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
+                        const SizedBox(height: 12),
+                        const Text(
+                          'All caught up!',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF1E293B),
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'No pending confirmations',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: Colors.grey[500],
+                          ),
                         ),
                       ],
                     ),
+                  ),
+                );
+              }
+
+              // Sort bookings by date
+              final bookings = snapshot.data!.docs;
+              bookings.sort((a, b) {
+                final aDate = (a.data() as Map)['booking_date'] as Timestamp;
+                final bDate = (b.data() as Map)['booking_date'] as Timestamp;
+                return aDate.compareTo(bDate);
+              });
+
+              return ListView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: bookings.length,
+                itemBuilder: (context, index) {
+                  final doc = bookings[index];
+                  final data = doc.data() as Map<String, dynamic>;
+                  final bookingDate =
+                      (data['booking_date'] as Timestamp).toDate();
+                  final createdAt = data['created_at'] != null
+                      ? (data['created_at'] as Timestamp).toDate()
+                      : DateTime.now();
+                  final timeAgo = _getTimeAgo(createdAt);
+
+                  return Container(
+                    margin: const EdgeInsets.only(bottom: 12),
                     padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          const Color(0xFFF59E0B).withValues(alpha: 0.08),
+                          const Color(0xFFD97706).withValues(alpha: 0.08),
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(
+                        color: const Color(0xFFF59E0B).withValues(alpha: 0.2),
+                        width: 1.5,
+                      ),
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -786,15 +906,17 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
                                     clientId: data['client_id'] ?? '',
                                     style: const TextStyle(
                                       fontSize: 16,
-                                      fontWeight: FontWeight.bold,
+                                      fontWeight: FontWeight.w700,
+                                      color: Color(0xFF1E293B),
                                     ),
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
                                     data['service_name'] ?? 'Service',
-                                    style: TextStyle(
+                                    style: const TextStyle(
                                       fontSize: 13,
-                                      color: Colors.grey[700],
+                                      color: Color(0xFF64748B),
+                                      fontWeight: FontWeight.w500,
                                     ),
                                   ),
                                 ],
@@ -802,48 +924,66 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
                             ),
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 6,
+                                horizontal: 14,
+                                vertical: 8,
                               ),
                               decoration: BoxDecoration(
-                                color: Colors.green.withValues(alpha: 0.2),
-                                borderRadius: BorderRadius.circular(16),
+                                gradient: const LinearGradient(
+                                  colors: [Color(0xFF10B981), Color(0xFF059669)],
+                                ),
+                                borderRadius: BorderRadius.circular(12),
                               ),
                               child: Text(
                                 '${(data['price'] ?? 0).toStringAsFixed(0)} TND',
-                                style: TextStyle(
+                                style: const TextStyle(
                                   fontSize: 14,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.green[800],
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
                                 ),
                               ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 14),
                         Row(
                           children: [
-                            Icon(Icons.calendar_today,
-                                size: 14, color: Colors.grey[600]),
-                            const SizedBox(width: 6),
-                            Text(
-                              '${_formatDate(bookingDate)} at ${_formatTime(bookingDate)}',
-                              style: TextStyle(
-                                  color: Colors.grey[700], fontSize: 12),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF0D9488).withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(Icons.calendar_today_rounded,
+                                      size: 14, color: Color(0xFF0D9488)),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    '${_formatDate(bookingDate)} at ${_formatTime(bookingDate)}',
+                                    style: const TextStyle(
+                                      color: Color(0xFF0D9488),
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: 8),
                         Row(
                           children: [
-                            Icon(Icons.access_time,
-                                size: 14, color: Colors.grey[600]),
+                            Icon(Icons.access_time_rounded,
+                                size: 14, color: Colors.grey[400]),
                             const SizedBox(width: 6),
                             Text(
                               'Requested $timeAgo',
                               style: TextStyle(
-                                color: Colors.grey[600],
+                                color: Colors.grey[500],
                                 fontSize: 11,
+                                fontWeight: FontWeight.w500,
                               ),
                             ),
                           ],
@@ -852,60 +992,115 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
                         Row(
                           children: [
                             Expanded(
-                              child: ElevatedButton.icon(
-                                onPressed: () async {
+                              child: GestureDetector(
+                                onTap: () async {
                                   await _bookingController.updateBookingStatus(
                                     doc.id,
                                     'confirmed',
                                   );
                                   if (context.mounted) {
                                     ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text('Booking confirmed'),
-                                        backgroundColor: Colors.green,
+                                      SnackBar(
+                                        content: const Row(
+                                          children: [
+                                            Icon(Icons.check_circle, color: Colors.white),
+                                            SizedBox(width: 12),
+                                            Text('Booking confirmed'),
+                                          ],
+                                        ),
+                                        backgroundColor: const Color(0xFF10B981),
+                                        behavior: SnackBarBehavior.floating,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(12),
+                                        ),
                                       ),
                                     );
                                   }
                                 },
-                                icon: const Icon(Icons.check, size: 18),
-                                label: const Text('Accept'),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.green,
-                                  foregroundColor: Colors.white,
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 12),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(16),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(vertical: 12),
+                                  decoration: BoxDecoration(
+                                    gradient: const LinearGradient(
+                                      colors: [Color(0xFF10B981), Color(0xFF059669)],
+                                    ),
+                                    borderRadius: BorderRadius.circular(14),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: const Color(0xFF10B981).withValues(alpha: 0.3),
+                                        blurRadius: 8,
+                                        offset: const Offset(0, 3),
+                                      ),
+                                    ],
+                                  ),
+                                  child: const Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(Icons.check_rounded, size: 18, color: Colors.white),
+                                      SizedBox(width: 6),
+                                      Text(
+                                        'Accept',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ),
                             ),
                             const SizedBox(width: 12),
                             Expanded(
-                              child: OutlinedButton.icon(
-                                onPressed: () async {
+                              child: GestureDetector(
+                                onTap: () async {
                                   await _bookingController.updateBookingStatus(
                                     doc.id,
                                     'cancelled',
                                   );
                                   if (context.mounted) {
                                     ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text('Booking declined'),
-                                        backgroundColor: Colors.red,
+                                      SnackBar(
+                                        content: const Row(
+                                          children: [
+                                            Icon(Icons.cancel, color: Colors.white),
+                                            SizedBox(width: 12),
+                                            Text('Booking declined'),
+                                          ],
+                                        ),
+                                        backgroundColor: const Color(0xFFEF4444),
+                                        behavior: SnackBarBehavior.floating,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(12),
+                                        ),
                                       ),
                                     );
                                   }
                                 },
-                                icon: const Icon(Icons.close, size: 18),
-                                label: const Text('Decline'),
-                                style: OutlinedButton.styleFrom(
-                                  foregroundColor: Colors.red,
-                                  side: const BorderSide(color: Colors.red),
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 12),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(16),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(vertical: 12),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(14),
+                                    border: Border.all(
+                                      color: const Color(0xFFEF4444),
+                                      width: 2,
+                                    ),
+                                  ),
+                                  child: const Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(Icons.close_rounded, size: 18, color: Color(0xFFEF4444)),
+                                      SizedBox(width: 6),
+                                      Text(
+                                        'Decline',
+                                        style: TextStyle(
+                                          color: Color(0xFFEF4444),
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ),
@@ -914,13 +1109,13 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
                         ),
                       ],
                     ),
-                  ),
-                );
-              },
-            );
-          },
-        ),
-      ],
+                  );
+                },
+              );
+            },
+          ),
+        ],
+      ),
     );
   }
 
@@ -930,203 +1125,159 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
     final todayStart = DateTime(now.year, now.month, now.day);
     final todayEnd = todayStart.add(const Duration(days: 1));
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          "Today's Schedule",
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w800,
-            color: Colors.grey[800],
-          ),
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: const Color(0xFF0D9488).withValues(alpha: 0.15),
+          width: 2,
         ),
-        const SizedBox(height: 14),
-        StreamBuilder<QuerySnapshot>(
-          stream: _db
-              .collection('bookings')
-              .where('provider_id', isEqualTo: uid)
-              .snapshots(),
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
-            }
-
-            if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-              return Container(
-                padding: const EdgeInsets.all(28),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF0D9488).withValues(alpha: 0.08),
+            blurRadius: 20,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
                 decoration: BoxDecoration(
-                  color: Colors.grey[200],
-                  borderRadius: BorderRadius.circular(28),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.12),
-                      blurRadius: 24,
-                      spreadRadius: 2,
-                      offset: const Offset(0, 8),
-                    ),
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.06),
-                      blurRadius: 12,
-                      spreadRadius: 1,
-                    ),
-                  ],
-                ),
-                child: Center(
-                  child: Column(
-                    children: [
-                      Icon(
-                        Icons.event_available,
-                        size: 48,
-                        color: Colors.grey[300],
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'No bookings for today',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: Colors.grey[600],
-                        ),
-                      ),
-                    ],
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF0D9488), Color(0xFF0F766E)],
                   ),
+                  borderRadius: BorderRadius.circular(10),
                 ),
-              );
-            }
-
-            // Filter today's bookings (confirmed or in_progress)
-            final todayBookings = snapshot.data!.docs.where((doc) {
-              final data = doc.data() as Map<String, dynamic>;
-              final bookingDate = (data['booking_date'] as Timestamp).toDate();
-              final status = data['status'] ?? '';
-              return bookingDate.isAfter(todayStart) &&
-                  bookingDate.isBefore(todayEnd) &&
-                  (status == 'confirmed' || status == 'in_progress');
-            }).toList();
-
-            if (todayBookings.isEmpty) {
-              return Container(
-                padding: const EdgeInsets.all(28),
-                decoration: BoxDecoration(
-                  color: Colors.grey[200],
-                  borderRadius: BorderRadius.circular(28),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.12),
-                      blurRadius: 24,
-                      spreadRadius: 2,
-                      offset: const Offset(0, 8),
-                    ),
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.06),
-                      blurRadius: 12,
-                      spreadRadius: 1,
-                    ),
-                  ],
+                child: const Icon(Icons.today_rounded, size: 18, color: Colors.white),
+              ),
+              const SizedBox(width: 12),
+              const Text(
+                "Today's Schedule",
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF1E293B),
                 ),
-                child: Center(
-                  child: Column(
-                    children: [
-                      Icon(
-                        Icons.event_available,
-                        size: 48,
-                        color: Colors.grey[300],
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'No confirmed bookings for today',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: Colors.grey[600],
-                        ),
-                      ),
-                    ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          StreamBuilder<QuerySnapshot>(
+            stream: _db
+                .collection('bookings')
+                .where('provider_id', isEqualTo: uid)
+                .snapshots(),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(20),
+                    child: CircularProgressIndicator(color: Color(0xFF0D9488)),
                   ),
-                ),
-              );
-            }
+                );
+              }
 
-            // Sort by time
-            todayBookings.sort((a, b) {
-              final aDate = (a.data() as Map)['booking_date'] as Timestamp;
-              final bDate = (b.data() as Map)['booking_date'] as Timestamp;
-              return aDate.compareTo(bDate);
-            });
+              if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+                return _buildEmptyScheduleState();
+              }
 
-            return ListView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: todayBookings.length,
-              itemBuilder: (context, index) {
-                final doc = todayBookings[index];
+              // Filter today's bookings (confirmed or in_progress)
+              final todayBookings = snapshot.data!.docs.where((doc) {
                 final data = doc.data() as Map<String, dynamic>;
-                final bookingDate =
-                    (data['booking_date'] as Timestamp).toDate();
-                final status = data['status'] ?? 'confirmed';
-                final isInProgress = status == 'in_progress';
-                final isPast = bookingDate.isBefore(now);
+                final bookingDate = (data['booking_date'] as Timestamp).toDate();
+                final status = data['status'] ?? '';
+                return bookingDate.isAfter(todayStart) &&
+                    bookingDate.isBefore(todayEnd) &&
+                    (status == 'confirmed' || status == 'in_progress');
+              }).toList();
 
-                return Card(
-                  elevation: 0,
-                  margin: const EdgeInsets.only(bottom: 8),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(24),
-                    side: BorderSide(
-                      color: isInProgress ? Colors.green : Colors.transparent,
-                      width: 2,
-                    ),
-                  ),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: Colors.grey[200],
-                      borderRadius: BorderRadius.circular(24),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.12),
-                          blurRadius: 24,
-                          spreadRadius: 2,
-                          offset: const Offset(0, 8),
-                        ),
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.06),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
+              if (todayBookings.isEmpty) {
+                return _buildEmptyScheduleState();
+              }
+
+              // Sort by time
+              todayBookings.sort((a, b) {
+                final aDate = (a.data() as Map)['booking_date'] as Timestamp;
+                final bDate = (b.data() as Map)['booking_date'] as Timestamp;
+                return aDate.compareTo(bDate);
+              });
+
+              return ListView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: todayBookings.length,
+                itemBuilder: (context, index) {
+                  final doc = todayBookings[index];
+                  final data = doc.data() as Map<String, dynamic>;
+                  final bookingDate =
+                      (data['booking_date'] as Timestamp).toDate();
+                  final status = data['status'] ?? 'confirmed';
+                  final isInProgress = status == 'in_progress';
+                  final isPast = bookingDate.isBefore(now);
+
+                  return Container(
+                    margin: const EdgeInsets.only(bottom: 12),
                     padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: isInProgress
+                            ? [
+                                const Color(0xFF10B981).withValues(alpha: 0.1),
+                                const Color(0xFF059669).withValues(alpha: 0.1),
+                              ]
+                            : [
+                                const Color(0xFF0D9488).withValues(alpha: 0.08),
+                                const Color(0xFF14B8A6).withValues(alpha: 0.08),
+                              ],
+                      ),
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(
+                        color: isInProgress
+                            ? const Color(0xFF10B981).withValues(alpha: 0.3)
+                            : const Color(0xFF0D9488).withValues(alpha: 0.2),
+                        width: 1.5,
+                      ),
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
                           children: [
                             Container(
-                              padding: const EdgeInsets.all(12),
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                               decoration: BoxDecoration(
                                 gradient: LinearGradient(
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
                                   colors: isInProgress
-                                      ? [Colors.green[400]!, Colors.green[600]!]
-                                      : [Colors.teal[400]!, Colors.teal[600]!],
+                                      ? [const Color(0xFF10B981), const Color(0xFF059669)]
+                                      : [const Color(0xFF0D9488), const Color(0xFF0F766E)],
                                 ),
-                                borderRadius: BorderRadius.circular(16),
+                                borderRadius: BorderRadius.circular(14),
                                 boxShadow: [
                                   BoxShadow(
                                     color: (isInProgress
-                                            ? Colors.green
-                                            : Colors.teal)
+                                            ? const Color(0xFF10B981)
+                                            : const Color(0xFF0D9488))
                                         .withValues(alpha: 0.3),
                                     blurRadius: 8,
-                                    offset: const Offset(0, 4),
+                                    offset: const Offset(0, 3),
                                   ),
                                 ],
                               ),
                               child: Text(
                                 _formatTime(bookingDate),
                                 style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700,
                                   color: Colors.white,
                                 ),
                               ),
@@ -1140,15 +1291,17 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
                                     clientId: data['client_id'] ?? '',
                                     style: const TextStyle(
                                       fontSize: 16,
-                                      fontWeight: FontWeight.bold,
+                                      fontWeight: FontWeight.w700,
+                                      color: Color(0xFF1E293B),
                                     ),
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
                                     data['service_name'] ?? 'Service',
-                                    style: TextStyle(
+                                    style: const TextStyle(
                                       fontSize: 13,
-                                      color: Colors.grey[700],
+                                      color: Color(0xFF64748B),
+                                      fontWeight: FontWeight.w500,
                                     ),
                                   ),
                                 ],
@@ -1157,21 +1310,17 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
                             if (isInProgress)
                               Container(
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 6,
+                                  horizontal: 12,
+                                  vertical: 8,
                                 ),
                                 decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    colors: [
-                                      Colors.green[400]!,
-                                      Colors.green[600]!
-                                    ],
+                                  gradient: const LinearGradient(
+                                    colors: [Color(0xFF10B981), Color(0xFF059669)],
                                   ),
-                                  borderRadius: BorderRadius.circular(16),
+                                  borderRadius: BorderRadius.circular(12),
                                   boxShadow: [
                                     BoxShadow(
-                                      color:
-                                          Colors.green.withValues(alpha: 0.3),
+                                      color: const Color(0xFF10B981).withValues(alpha: 0.3),
                                       blurRadius: 8,
                                       offset: const Offset(0, 2),
                                     ),
@@ -1180,7 +1329,7 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
                                 child: const Row(
                                   children: [
                                     Icon(
-                                      Icons.play_circle_filled,
+                                      Icons.play_circle_filled_rounded,
                                       size: 14,
                                       color: Colors.white,
                                     ),
@@ -1190,7 +1339,7 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
                                       style: TextStyle(
                                         color: Colors.white,
                                         fontSize: 11,
-                                        fontWeight: FontWeight.bold,
+                                        fontWeight: FontWeight.w700,
                                       ),
                                     ),
                                   ],
@@ -1198,27 +1347,49 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
                               ),
                           ],
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 14),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                            Row(
                               children: [
-                                Text(
-                                  '${(data['price'] ?? 0).toStringAsFixed(0)} TND',
-                                  style: TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.green[800],
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                  decoration: BoxDecoration(
+                                    gradient: const LinearGradient(
+                                      colors: [Color(0xFF10B981), Color(0xFF059669)],
+                                    ),
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Text(
+                                    '${(data['price'] ?? 0).toStringAsFixed(0)} TND',
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.white,
+                                    ),
                                   ),
                                 ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  'Duration: ${data['duration'] ?? 60} min',
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: Colors.grey[600],
+                                const SizedBox(width: 10),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF64748B).withValues(alpha: 0.1),
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      const Icon(Icons.timer_outlined, size: 14, color: Color(0xFF64748B)),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        '${data['duration'] ?? 60} min',
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
+                                          color: Color(0xFF64748B),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ],
@@ -1226,40 +1397,36 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
                             if (!isInProgress && !isPast)
                               Container(
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
+                                  horizontal: 12,
                                   vertical: 6,
                                 ),
                                 decoration: BoxDecoration(
                                   gradient: LinearGradient(
                                     colors: [
-                                      Colors.teal[300]!,
-                                      Colors.teal[500]!
+                                      const Color(0xFF0D9488).withValues(alpha: 0.15),
+                                      const Color(0xFF14B8A6).withValues(alpha: 0.15),
                                     ],
                                   ),
-                                  borderRadius: BorderRadius.circular(16),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.teal.withValues(alpha: 0.2),
-                                      blurRadius: 6,
-                                      offset: const Offset(0, 2),
-                                    ),
-                                  ],
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(
+                                    color: const Color(0xFF0D9488).withValues(alpha: 0.2),
+                                  ),
                                 ),
-                                child: Row(
+                                child: const Row(
                                   mainAxisSize: MainAxisSize.min,
-                                  children: const [
+                                  children: [
                                     Icon(
-                                      Icons.schedule,
+                                      Icons.schedule_rounded,
                                       size: 14,
-                                      color: Colors.white,
+                                      color: Color(0xFF0D9488),
                                     ),
                                     SizedBox(width: 4),
                                     Text(
                                       'Scheduled',
                                       style: TextStyle(
-                                        color: Colors.white,
+                                        color: Color(0xFF0D9488),
                                         fontSize: 11,
-                                        fontWeight: FontWeight.bold,
+                                        fontWeight: FontWeight.w700,
                                       ),
                                     ),
                                   ],
@@ -1269,13 +1436,75 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
                         ),
                       ],
                     ),
-                  ),
-                );
-              },
-            );
-          },
+                  );
+                },
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEmptyScheduleState() {
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            const Color(0xFF0D9488).withValues(alpha: 0.05),
+            const Color(0xFF14B8A6).withValues(alpha: 0.05),
+          ],
         ),
-      ],
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: const Color(0xFF0D9488).withValues(alpha: 0.1),
+          width: 1.5,
+        ),
+      ),
+      child: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Container(
+              width: 60,
+              height: 60,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    const Color(0xFF0D9488).withValues(alpha: 0.2),
+                    const Color(0xFF14B8A6).withValues(alpha: 0.2),
+                  ],
+                ),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.event_available_rounded,
+                size: 32,
+                color: Color(0xFF0D9488),
+              ),
+            ),
+            const SizedBox(height: 12),
+            const Text(
+              'No bookings today',
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF1E293B),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Your schedule is clear',
+              style: TextStyle(
+                fontSize: 13,
+                color: Colors.grey[500],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 

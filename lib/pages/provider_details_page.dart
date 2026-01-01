@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class ProviderDetailsPage extends StatefulWidget {
@@ -19,20 +20,30 @@ class _ProviderDetailsPageState extends State<ProviderDetailsPage> {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
 
   @override
+  void initState() {
+    super.initState();
+    SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.light,
+    ));
+  }
+
+  @override
   Widget build(BuildContext context) {
     final fullName = widget.providerData['full_name'] ?? 'Provider';
     final firstLetter = fullName.isNotEmpty ? fullName[0].toUpperCase() : 'P';
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F7),
+      backgroundColor: const Color(0xFFF8FAFC),
       body: CustomScrollView(
+        physics: const BouncingScrollPhysics(),
         slivers: [
           // Modern App Bar with gradient
           SliverAppBar(
             expandedHeight: 280,
             floating: false,
-            pinned: false,
-            backgroundColor: Colors.transparent,
+            pinned: true,
+            backgroundColor: const Color(0xFF667EEA),
             elevation: 0,
             leading: Padding(
               padding: const EdgeInsets.all(8.0),
@@ -40,8 +51,12 @@ class _ProviderDetailsPageState extends State<ProviderDetailsPage> {
                 onTap: () => Navigator.pop(context),
                 child: Container(
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
+                    color: Colors.white.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.3),
+                      width: 1,
+                    ),
                   ),
                   child: const Icon(
                     Icons.arrow_back_rounded,
@@ -58,13 +73,13 @@ class _ProviderDetailsPageState extends State<ProviderDetailsPage> {
           // Main Content
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Quick Stats Row
                   _buildQuickStats(),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 24),
 
                   // About Section
                   _buildAboutSection(),
@@ -84,7 +99,7 @@ class _ProviderDetailsPageState extends State<ProviderDetailsPage> {
 
                   // Book Now Button
                   _buildBookNowButton(),
-                  const SizedBox(height: 120),
+                  const SizedBox(height: 40),
                 ],
               ),
             ),
@@ -100,132 +115,180 @@ class _ProviderDetailsPageState extends State<ProviderDetailsPage> {
     final specialty = widget.providerData['specialty'] ?? '';
 
     return Container(
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Colors.blue[900]!, Colors.blue[700]!],
+          colors: [Color(0xFF667EEA), Color(0xFF764BA2)],
         ),
-        borderRadius: const BorderRadius.only(
+        borderRadius: BorderRadius.only(
           bottomLeft: Radius.circular(32),
           bottomRight: Radius.circular(32),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.blue.withOpacity(0.3),
-            blurRadius: 20,
-            spreadRadius: 2,
-            offset: const Offset(0, 10),
-          ),
-        ],
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.end,
+      child: Stack(
         children: [
-          // Avatar with gradient border
-          Container(
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: LinearGradient(
-                colors: [Colors.purple[300]!, Colors.blue[300]!],
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.2),
-                  blurRadius: 20,
-                  spreadRadius: 2,
-                ),
-              ],
-            ),
+          // Decorative circles
+          Positioned(
+            top: -60,
+            right: -60,
             child: Container(
-              width: 100,
-              height: 100,
+              width: 200,
+              height: 200,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [Colors.blue[400]!, Colors.purple[500]!],
-                ),
-              ),
-              child: Center(
-                child: Text(
-                  firstLetter,
-                  style: const TextStyle(
-                    fontSize: 44,
-                    fontWeight: FontWeight.w900,
-                    color: Colors.white,
-                  ),
-                ),
+                color: Colors.white.withValues(alpha: 0.1),
               ),
             ),
           ),
-          const SizedBox(height: 16),
-
-          // Name
-          Text(
-            fullName,
-            style: const TextStyle(
-              fontSize: 26,
-              fontWeight: FontWeight.w900,
-              color: Colors.white,
-              letterSpacing: -0.5,
+          Positioned(
+            bottom: 40,
+            left: -40,
+            child: Container(
+              width: 120,
+              height: 120,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white.withValues(alpha: 0.08),
+              ),
             ),
-            textAlign: TextAlign.center,
           ),
-
-          // Specialty
-          if (specialty.isNotEmpty) ...[
-            const SizedBox(height: 4),
-            Text(
-              specialty,
-              style: TextStyle(
-                fontSize: 15,
-                color: Colors.white.withOpacity(0.85),
-                fontWeight: FontWeight.w500,
+          Positioned(
+            top: 60,
+            right: 40,
+            child: Container(
+              width: 60,
+              height: 60,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white.withValues(alpha: 0.06),
               ),
             ),
-          ],
-
-          const SizedBox(height: 12),
-
-          // Rating badge
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.15),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: Colors.white.withOpacity(0.3),
-                width: 1,
-              ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.star_rounded, color: Colors.amber, size: 20),
-                const SizedBox(width: 6),
-                Text(
-                  '${rating.toStringAsFixed(1)}',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 15,
+          ),
+          // Content
+          Column(
+            mainAxisAlignment: MainAxisAlignment.end,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // Avatar with gradient border
+              Center(
+                child: Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFFF093FB), Color(0xFFF5576C)],
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFFF093FB).withValues(alpha: 0.4),
+                        blurRadius: 20,
+                        spreadRadius: 2,
+                      ),
+                    ],
+                  ),
+                  child: Container(
+                    width: 100,
+                    height: 100,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0xFF667EEA), Color(0xFF764BA2)],
+                      ),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.3),
+                        width: 3,
+                    ),
+                  ),
+                  child: Center(
+                    child: Text(
+                      firstLetter,
+                      style: const TextStyle(
+                        fontSize: 44,
+                        fontWeight: FontWeight.w900,
+                        color: Colors.white,
+                      ),
+                    ),
                   ),
                 ),
-                Text(
-                  ' ($ratingCount reviews)',
-                  style: TextStyle(
-                    color: Colors.white.withOpacity(0.8),
-                    fontWeight: FontWeight.w500,
-                    fontSize: 13,
+              ),
+              ),
+              const SizedBox(height: 16),
+
+              // Name
+              Text(
+                fullName,
+                style: const TextStyle(
+                  fontSize: 26,
+                  fontWeight: FontWeight.w900,
+                  color: Colors.white,
+                  letterSpacing: -0.5,
+                ),
+                textAlign: TextAlign.center,
+              ),
+
+              // Specialty
+              if (specialty.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    specialty,
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Colors.white.withValues(alpha: 0.95),
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ],
-            ),
+
+              const SizedBox(height: 14),
+
+              // Rating badge
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.3),
+                    width: 1.5,
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.star_rounded, color: Colors.amber, size: 22),
+                    const SizedBox(width: 6),
+                    Text(
+                      rating.toStringAsFixed(1),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 16,
+                      ),
+                    ),
+                    Text(
+                      ' ($ratingCount reviews)',
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.85),
+                        fontWeight: FontWeight.w500,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 28),
+            ],
           ),
-          const SizedBox(height: 28),
         ],
       ),
     );
@@ -243,7 +306,7 @@ class _ProviderDetailsPageState extends State<ProviderDetailsPage> {
             icon: Icons.star_rounded,
             label: 'Rating',
             value: rating.toStringAsFixed(1),
-            color: Colors.amber,
+            gradientColors: [const Color(0xFFF59E0B), const Color(0xFFD97706)],
           ),
         ),
         const SizedBox(width: 12),
@@ -252,7 +315,7 @@ class _ProviderDetailsPageState extends State<ProviderDetailsPage> {
             icon: Icons.access_time_rounded,
             label: 'Opens',
             value: startingHour != null ? '${startingHour}:00' : 'N/A',
-            color: Colors.green,
+            gradientColors: [const Color(0xFF10B981), const Color(0xFF059669)],
           ),
         ),
         const SizedBox(width: 12),
@@ -261,7 +324,7 @@ class _ProviderDetailsPageState extends State<ProviderDetailsPage> {
             icon: Icons.access_time_filled_rounded,
             label: 'Closes',
             value: closingHour != null ? '${closingHour}:00' : 'N/A',
-            color: Colors.red,
+            gradientColors: [const Color(0xFFEF4444), const Color(0xFFDC2626)],
           ),
         ),
       ],
@@ -272,16 +335,20 @@ class _ProviderDetailsPageState extends State<ProviderDetailsPage> {
     required IconData icon,
     required String label,
     required String value,
-    required Color color,
+    required List<Color> gradientColors,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+      padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 12),
       decoration: BoxDecoration(
-        color: Colors.grey[200],
+        color: Colors.white,
         borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: const Color(0xFF667EEA).withValues(alpha: 0.15),
+          width: 2,
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.06),
+            color: const Color(0xFF667EEA).withValues(alpha: 0.08),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),
@@ -290,21 +357,28 @@ class _ProviderDetailsPageState extends State<ProviderDetailsPage> {
       child: Column(
         children: [
           Container(
-            width: 40,
-            height: 40,
+            width: 44,
+            height: 44,
             decoration: BoxDecoration(
-              color: color.withOpacity(0.15),
-              borderRadius: BorderRadius.circular(12),
+              gradient: LinearGradient(colors: gradientColors),
+              borderRadius: BorderRadius.circular(14),
+              boxShadow: [
+                BoxShadow(
+                  color: gradientColors[0].withValues(alpha: 0.3),
+                  blurRadius: 8,
+                  offset: const Offset(0, 3),
+                ),
+              ],
             ),
-            child: Icon(icon, color: color, size: 22),
+            child: Icon(icon, color: Colors.white, size: 22),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Text(
             value,
-            style: TextStyle(
-              fontSize: 16,
+            style: const TextStyle(
+              fontSize: 17,
               fontWeight: FontWeight.w800,
-              color: Colors.grey[900],
+              color: Color(0xFF1E293B),
             ),
           ),
           const SizedBox(height: 2),
@@ -330,13 +404,13 @@ class _ProviderDetailsPageState extends State<ProviderDetailsPage> {
     return _buildInfoCard(
       icon: Icons.info_rounded,
       title: 'About',
-      iconColor: Colors.blue,
+      gradientColors: [const Color(0xFF667EEA), const Color(0xFF764BA2)],
       child: Text(
         description,
-        style: TextStyle(
+        style: const TextStyle(
           fontSize: 14,
-          color: Colors.grey[700],
-          height: 1.5,
+          color: Color(0xFF64748B),
+          height: 1.6,
         ),
       ),
     );
@@ -353,24 +427,25 @@ class _ProviderDetailsPageState extends State<ProviderDetailsPage> {
     return _buildInfoCard(
       icon: Icons.schedule_rounded,
       title: 'Working Hours',
-      iconColor: Colors.purple,
+      gradientColors: [const Color(0xFFF093FB), const Color(0xFFF5576C)],
       child: Row(
         children: [
           _buildTimeChip(
             icon: Icons.wb_sunny_rounded,
             label: 'Opens',
             time: '${startingHour.toString().padLeft(2, '0')}:00',
-            color: Colors.green,
+            gradientColors: [const Color(0xFF10B981), const Color(0xFF059669)],
           ),
           const SizedBox(width: 16),
-          Container(
-            width: 40,
-            height: 2,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Colors.green[300]!, Colors.red[300]!],
+          Expanded(
+            child: Container(
+              height: 3,
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF10B981), Color(0xFFEF4444)],
+                ),
+                borderRadius: BorderRadius.circular(2),
               ),
-              borderRadius: BorderRadius.circular(1),
             ),
           ),
           const SizedBox(width: 16),
@@ -378,7 +453,7 @@ class _ProviderDetailsPageState extends State<ProviderDetailsPage> {
             icon: Icons.nights_stay_rounded,
             label: 'Closes',
             time: '${closingHour.toString().padLeft(2, '0')}:00',
-            color: Colors.red,
+            gradientColors: [const Color(0xFFEF4444), const Color(0xFFDC2626)],
           ),
         ],
       ),
@@ -389,20 +464,35 @@ class _ProviderDetailsPageState extends State<ProviderDetailsPage> {
     required IconData icon,
     required String label,
     required String time,
-    required Color color,
+    required List<Color> gradientColors,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        gradient: LinearGradient(
+          colors: [
+            gradientColors[0].withValues(alpha: 0.1),
+            gradientColors[1].withValues(alpha: 0.1),
+          ],
+        ),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(
+          color: gradientColors[0].withValues(alpha: 0.3),
+          width: 1.5,
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 18, color: color),
-          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(colors: gradientColors),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Icon(icon, size: 14, color: Colors.white),
+          ),
+          const SizedBox(width: 10),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -411,7 +501,7 @@ class _ProviderDetailsPageState extends State<ProviderDetailsPage> {
                 style: TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.w600,
-                  color: color.withOpacity(0.8),
+                  color: gradientColors[0].withValues(alpha: 0.8),
                 ),
               ),
               Text(
@@ -419,7 +509,7 @@ class _ProviderDetailsPageState extends State<ProviderDetailsPage> {
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w800,
-                  color: color,
+                  color: gradientColors[0],
                 ),
               ),
             ],
@@ -437,22 +527,22 @@ class _ProviderDetailsPageState extends State<ProviderDetailsPage> {
     return _buildInfoCard(
       icon: Icons.contact_mail_rounded,
       title: 'Contact Information',
-      iconColor: Colors.teal,
+      gradientColors: [const Color(0xFF06B6D4), const Color(0xFF0891B2)],
       child: Column(
         children: [
           if (email.isNotEmpty)
             _buildContactRow(
               icon: Icons.email_rounded,
               value: email,
-              color: Colors.blue,
+              gradientColors: [const Color(0xFF667EEA), const Color(0xFF764BA2)],
             ),
           if (email.isNotEmpty && phone.isNotEmpty)
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
           if (phone.isNotEmpty)
             _buildContactRow(
               icon: Icons.phone_rounded,
               value: phone,
-              color: Colors.green,
+              gradientColors: [const Color(0xFF10B981), const Color(0xFF059669)],
             ),
         ],
       ),
@@ -462,51 +552,78 @@ class _ProviderDetailsPageState extends State<ProviderDetailsPage> {
   Widget _buildContactRow({
     required IconData icon,
     required String value,
-    required Color color,
+    required List<Color> gradientColors,
   }) {
-    return Row(
-      children: [
-        Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            color: color.withOpacity(0.1),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Icon(icon, size: 20, color: color),
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            gradientColors[0].withValues(alpha: 0.08),
+            gradientColors[1].withValues(alpha: 0.08),
+          ],
         ),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Text(
-            value,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: Colors.grey[800],
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: gradientColors[0].withValues(alpha: 0.2),
+          width: 1.5,
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(colors: gradientColors),
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: [
+                BoxShadow(
+                  color: gradientColors[0].withValues(alpha: 0.3),
+                  blurRadius: 8,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            ),
+            child: Icon(icon, size: 20, color: Colors.white),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Text(
+              value,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF1E293B),
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
   Widget _buildInfoCard({
     required IconData icon,
     required String title,
-    required Color iconColor,
+    required List<Color> gradientColors,
     required Widget child,
   }) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.grey[200],
+        color: Colors.white,
         borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: const Color(0xFF667EEA).withValues(alpha: 0.15),
+          width: 2,
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.06),
+            color: const Color(0xFF667EEA).withValues(alpha: 0.08),
             blurRadius: 20,
-            spreadRadius: 2,
+            spreadRadius: 0,
             offset: const Offset(0, 6),
           ),
         ],
@@ -517,26 +634,33 @@ class _ProviderDetailsPageState extends State<ProviderDetailsPage> {
           Row(
             children: [
               Container(
-                width: 36,
-                height: 36,
+                width: 40,
+                height: 40,
                 decoration: BoxDecoration(
-                  color: iconColor.withOpacity(0.15),
-                  borderRadius: BorderRadius.circular(10),
+                  gradient: LinearGradient(colors: gradientColors),
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: [
+                    BoxShadow(
+                      color: gradientColors[0].withValues(alpha: 0.3),
+                      blurRadius: 8,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
                 ),
-                child: Icon(icon, size: 20, color: iconColor),
+                child: Icon(icon, size: 20, color: Colors.white),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 14),
               Text(
                 title,
-                style: TextStyle(
-                  fontSize: 16,
+                style: const TextStyle(
+                  fontSize: 17,
                   fontWeight: FontWeight.w800,
-                  color: Colors.grey[900],
+                  color: Color(0xFF1E293B),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 18),
           child,
         ],
       ),
@@ -550,28 +674,35 @@ class _ProviderDetailsPageState extends State<ProviderDetailsPage> {
         Row(
           children: [
             Container(
-              width: 36,
-              height: 36,
+              width: 40,
+              height: 40,
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Colors.purple[400]!, Colors.blue[500]!],
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF667EEA), Color(0xFF764BA2)],
                 ),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF667EEA).withValues(alpha: 0.3),
+                    blurRadius: 8,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
               ),
-              child: const Icon(Icons.content_cut_rounded, size: 20, color: Colors.white),
+              child: const Icon(Icons.spa_rounded, size: 20, color: Colors.white),
             ),
-            const SizedBox(width: 12),
-            Text(
+            const SizedBox(width: 14),
+            const Text(
               'Services Offered',
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
-                color: Colors.grey[900],
+                color: Color(0xFF1E293B),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 18),
         StreamBuilder<QuerySnapshot>(
           stream: _db
               .collection('services')
@@ -580,18 +711,29 @@ class _ProviderDetailsPageState extends State<ProviderDetailsPage> {
               .snapshots(),
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
+              return const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(32),
+                  child: CircularProgressIndicator(
+                    color: Color(0xFF667EEA),
+                  ),
+                ),
+              );
             }
 
             if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
               return Container(
                 padding: const EdgeInsets.all(32),
                 decoration: BoxDecoration(
-                  color: Colors.grey[200],
+                  color: Colors.white,
                   borderRadius: BorderRadius.circular(24),
+                  border: Border.all(
+                    color: const Color(0xFF667EEA).withValues(alpha: 0.15),
+                    width: 2,
+                  ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.06),
+                      color: const Color(0xFF667EEA).withValues(alpha: 0.08),
                       blurRadius: 16,
                       offset: const Offset(0, 6),
                     ),
@@ -600,25 +742,38 @@ class _ProviderDetailsPageState extends State<ProviderDetailsPage> {
                 child: Column(
                   children: [
                     Container(
-                      width: 60,
-                      height: 60,
+                      width: 70,
+                      height: 70,
                       decoration: BoxDecoration(
-                        color: Colors.grey[300],
+                        gradient: LinearGradient(
+                          colors: [
+                            const Color(0xFF667EEA).withValues(alpha: 0.1),
+                            const Color(0xFF764BA2).withValues(alpha: 0.1),
+                          ],
+                        ),
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(
-                        Icons.content_cut_rounded,
-                        size: 28,
-                        color: Colors.grey[500],
+                      child: const Icon(
+                        Icons.spa_rounded,
+                        size: 32,
+                        color: Color(0xFF667EEA),
                       ),
                     ),
                     const SizedBox(height: 16),
-                    Text(
+                    const Text(
                       'No services available',
                       style: TextStyle(
-                        fontSize: 15,
+                        fontSize: 16,
                         fontWeight: FontWeight.w600,
-                        color: Colors.grey[600],
+                        color: Color(0xFF64748B),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Check back later',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: Colors.grey[500],
                       ),
                     ),
                   ],
@@ -645,14 +800,18 @@ class _ProviderDetailsPageState extends State<ProviderDetailsPage> {
     final description = data['description'] ?? '';
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(16),
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.grey[200],
+        color: Colors.white,
         borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: const Color(0xFF667EEA).withValues(alpha: 0.15),
+          width: 2,
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.06),
+            color: const Color(0xFF667EEA).withValues(alpha: 0.08),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),
@@ -661,104 +820,129 @@ class _ProviderDetailsPageState extends State<ProviderDetailsPage> {
       child: Row(
         children: [
           Container(
-            width: 50,
-            height: 50,
+            width: 54,
+            height: 54,
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Colors.purple[100]!, Colors.blue[100]!],
+                colors: [
+                  const Color(0xFFF093FB).withValues(alpha: 0.2),
+                  const Color(0xFF667EEA).withValues(alpha: 0.2),
+                ],
               ),
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: const Color(0xFF667EEA).withValues(alpha: 0.2),
+                width: 1.5,
+              ),
             ),
-            child: Icon(
+            child: const Icon(
               Icons.spa_rounded,
-              color: Colors.purple[600],
-              size: 24,
+              color: Color(0xFF667EEA),
+              size: 26,
             ),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   serviceName,
-                  style: TextStyle(
-                    fontSize: 15,
+                  style: const TextStyle(
+                    fontSize: 16,
                     fontWeight: FontWeight.w700,
-                    color: Colors.grey[900],
+                    color: Color(0xFF1E293B),
                   ),
                 ),
                 if (description.isNotEmpty) ...[
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 4),
                   Text(
                     description,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 12,
-                      color: Colors.grey[500],
+                      color: Color(0xFF64748B),
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ],
-                const SizedBox(height: 8),
+                const SizedBox(height: 10),
                 Row(
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
+                        horizontal: 12,
+                        vertical: 6,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.blue[50],
-                        borderRadius: BorderRadius.circular(8),
+                        gradient: LinearGradient(
+                          colors: [
+                            const Color(0xFF667EEA).withValues(alpha: 0.1),
+                            const Color(0xFF764BA2).withValues(alpha: 0.1),
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: const Color(0xFF667EEA).withValues(alpha: 0.2),
+                          width: 1,
+                        ),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
+                          const Icon(
                             Icons.access_time_rounded,
-                            size: 12,
-                            color: Colors.blue[700],
+                            size: 14,
+                            color: Color(0xFF667EEA),
                           ),
-                          const SizedBox(width: 4),
+                          const SizedBox(width: 5),
                           Text(
                             '$duration min',
-                            style: TextStyle(
-                              fontSize: 11,
+                            style: const TextStyle(
+                              fontSize: 12,
                               fontWeight: FontWeight.w700,
-                              color: Colors.blue[700],
+                              color: Color(0xFF667EEA),
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 10),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
+                        horizontal: 12,
+                        vertical: 6,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.green[50],
-                        borderRadius: BorderRadius.circular(8),
+                        gradient: LinearGradient(
+                          colors: [
+                            const Color(0xFF10B981).withValues(alpha: 0.1),
+                            const Color(0xFF059669).withValues(alpha: 0.1),
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: const Color(0xFF10B981).withValues(alpha: 0.3),
+                          width: 1,
+                        ),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
+                          const Icon(
                             Icons.payments_rounded,
-                            size: 12,
-                            color: Colors.green[700],
+                            size: 14,
+                            color: Color(0xFF10B981),
                           ),
-                          const SizedBox(width: 4),
+                          const SizedBox(width: 5),
                           Text(
                             '$price TND',
-                            style: TextStyle(
-                              fontSize: 11,
+                            style: const TextStyle(
+                              fontSize: 12,
                               fontWeight: FontWeight.w700,
-                              color: Colors.green[700],
+                              color: Color(0xFF10B981),
                             ),
                           ),
                         ],
@@ -790,15 +974,15 @@ class _ProviderDetailsPageState extends State<ProviderDetailsPage> {
         width: double.infinity,
         padding: const EdgeInsets.symmetric(vertical: 18),
         decoration: BoxDecoration(
-          gradient: LinearGradient(
+          gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Colors.blue[600]!, Colors.purple[600]!],
+            colors: [Color(0xFF667EEA), Color(0xFF764BA2)],
           ),
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: Colors.blue.withOpacity(0.4),
+              color: const Color(0xFF667EEA).withValues(alpha: 0.4),
               blurRadius: 20,
               spreadRadius: 0,
               offset: const Offset(0, 8),

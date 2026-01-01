@@ -36,14 +36,14 @@ class _CategoryProvidersPageState extends State<CategoryProvidersPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F7),
+      backgroundColor: const Color(0xFFF8FAFC),
       body: CustomScrollView(
         slivers: [
           // Modern App Bar with gradient
           SliverAppBar(
-            expandedHeight: 140,
+            expandedHeight: 160,
             floating: false,
-            pinned: false,
+            pinned: true,
             backgroundColor: Colors.transparent,
             elevation: 0,
             leading: Padding(
@@ -52,8 +52,12 @@ class _CategoryProvidersPageState extends State<CategoryProvidersPage> {
                 onTap: () => Navigator.pop(context),
                 child: Container(
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
+                    color: Colors.white.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.3),
+                      width: 1,
+                    ),
                   ),
                   child: const Icon(
                     Icons.arrow_back_rounded,
@@ -64,73 +68,98 @@ class _CategoryProvidersPageState extends State<CategoryProvidersPage> {
             ),
             flexibleSpace: FlexibleSpaceBar(
               background: Container(
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [Colors.blue[900]!, Colors.blue[800]!],
+                    colors: [Color(0xFF667EEA), Color(0xFF764BA2)],
                   ),
-                  borderRadius: const BorderRadius.only(
-                    bottomLeft: Radius.circular(28),
-                    bottomRight: Radius.circular(28),
+                  borderRadius: BorderRadius.only(
+                    bottomLeft: Radius.circular(30),
+                    bottomRight: Radius.circular(30),
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.blue.withOpacity(0.2),
-                      blurRadius: 16,
-                      spreadRadius: 2,
-                      offset: const Offset(0, 8),
-                    ),
-                  ],
                 ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.end,
+                child: Stack(
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 56,
-                            height: 56,
-                            decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.2),
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: Icon(
-                              _getCategoryIcon(widget.category),
-                              color: Colors.white,
-                              size: 28,
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  widget.category,
-                                  style: const TextStyle(
-                                    fontSize: 26,
-                                    fontWeight: FontWeight.w900,
-                                    color: Colors.white,
-                                    letterSpacing: -0.5,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  'Browse Providers',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    color: Colors.white.withOpacity(0.8),
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
+                    // Decorative circles
+                    Positioned(
+                      top: -50,
+                      right: -50,
+                      child: Container(
+                        width: 200,
+                        height: 200,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white.withValues(alpha: 0.1),
+                        ),
                       ),
+                    ),
+                    Positioned(
+                      bottom: -30,
+                      left: -30,
+                      child: Container(
+                        width: 150,
+                        height: 150,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white.withValues(alpha: 0.08),
+                        ),
+                      ),
+                    ),
+                    Column(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 64,
+                                height: 64,
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.2),
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(
+                                    color: Colors.white.withValues(alpha: 0.3),
+                                    width: 2,
+                                  ),
+                                ),
+                                child: Icon(
+                                  _getCategoryIcon(widget.category),
+                                  color: Colors.white,
+                                  size: 32,
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      widget.category,
+                                      style: const TextStyle(
+                                        fontSize: 28,
+                                        fontWeight: FontWeight.w900,
+                                        color: Colors.white,
+                                        letterSpacing: -0.5,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      'Find the best providers',
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        color: Colors.white.withValues(alpha: 0.9),
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -158,15 +187,19 @@ class _CategoryProvidersPageState extends State<CategoryProvidersPage> {
 
                   if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
                     return Container(
-                      padding: const EdgeInsets.all(40),
+                      padding: const EdgeInsets.all(48),
                       decoration: BoxDecoration(
-                        color: Colors.grey[200],
-                        borderRadius: BorderRadius.circular(28),
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(24),
+                        border: Border.all(
+                          color: const Color(0xFF667EEA).withValues(alpha: 0.2),
+                          width: 2,
+                        ),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withOpacity(0.08),
-                            blurRadius: 24,
-                            spreadRadius: 2,
+                            color: const Color(0xFF667EEA).withValues(alpha: 0.08),
+                            blurRadius: 20,
+                            spreadRadius: 0,
                             offset: const Offset(0, 8),
                           ),
                         ],
@@ -178,22 +211,27 @@ class _CategoryProvidersPageState extends State<CategoryProvidersPage> {
                             width: 80,
                             height: 80,
                             decoration: BoxDecoration(
-                              color: Colors.grey[300],
-                              shape: BoxShape.circle,
+                              gradient: LinearGradient(
+                                colors: [
+                                  const Color(0xFF667EEA).withValues(alpha: 0.2),
+                                  const Color(0xFF764BA2).withValues(alpha: 0.2),
+                                ],
+                              ),
+                              borderRadius: BorderRadius.circular(20),
                             ),
                             child: Icon(
                               Icons.search_off_rounded,
                               size: 40,
-                              color: Colors.grey[500],
+                              color: const Color(0xFF667EEA).withValues(alpha: 0.6),
                             ),
                           ),
                           const SizedBox(height: 20),
-                          Text(
+                          const Text(
                             'No providers found',
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
-                              color: Colors.grey[700],
+                              color: Color(0xFF1E293B),
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -201,7 +239,7 @@ class _CategoryProvidersPageState extends State<CategoryProvidersPage> {
                             'There are no providers in this category yet',
                             style: TextStyle(
                               fontSize: 14,
-                              color: Colors.grey[500],
+                              color: Colors.grey[600],
                             ),
                             textAlign: TextAlign.center,
                           ),
@@ -240,10 +278,11 @@ class _CategoryProvidersPageState extends State<CategoryProvidersPage> {
                         padding: const EdgeInsets.only(bottom: 16),
                         child: Text(
                           '${providersMap.length} Provider${providersMap.length == 1 ? '' : 's'} Found',
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.grey[800],
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF1E293B),
+                            letterSpacing: -0.3,
                           ),
                         ),
                       ),
@@ -285,19 +324,18 @@ class _CategoryProvidersPageState extends State<CategoryProvidersPage> {
                               child: Container(
                                 margin: const EdgeInsets.only(bottom: 16),
                                 decoration: BoxDecoration(
-                                  color: Colors.grey[200],
+                                  color: Colors.white,
                                   borderRadius: BorderRadius.circular(24),
+                                  border: Border.all(
+                                    color: const Color(0xFF667EEA).withValues(alpha: 0.15),
+                                    width: 1.5,
+                                  ),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.black.withOpacity(0.08),
+                                      color: const Color(0xFF667EEA).withValues(alpha: 0.1),
                                       blurRadius: 20,
-                                      spreadRadius: 2,
-                                      offset: const Offset(0, 6),
-                                    ),
-                                    BoxShadow(
-                                      color: Colors.black.withOpacity(0.04),
-                                      blurRadius: 10,
-                                      offset: const Offset(0, 3),
+                                      spreadRadius: 0,
+                                      offset: const Offset(0, 8),
                                     ),
                                   ],
                                 ),
@@ -314,20 +352,20 @@ class _CategoryProvidersPageState extends State<CategoryProvidersPage> {
                                             width: 60,
                                             height: 60,
                                             decoration: BoxDecoration(
-                                              gradient: LinearGradient(
+                                              gradient: const LinearGradient(
                                                 begin: Alignment.topLeft,
                                                 end: Alignment.bottomRight,
                                                 colors: [
-                                                  Colors.blue[400]!,
-                                                  Colors.purple[500]!
+                                                  Color(0xFF667EEA),
+                                                  Color(0xFF764BA2),
                                                 ],
                                               ),
                                               borderRadius:
                                                   BorderRadius.circular(18),
                                               boxShadow: [
                                                 BoxShadow(
-                                                  color: Colors.blue
-                                                      .withOpacity(0.3),
+                                                  color: const Color(0xFF667EEA)
+                                                      .withValues(alpha: 0.3),
                                                   blurRadius: 12,
                                                   offset: const Offset(0, 4),
                                                 ),
@@ -352,10 +390,10 @@ class _CategoryProvidersPageState extends State<CategoryProvidersPage> {
                                               children: [
                                                 Text(
                                                   providerName,
-                                                  style: TextStyle(
+                                                  style: const TextStyle(
                                                     fontSize: 17,
                                                     fontWeight: FontWeight.w800,
-                                                    color: Colors.grey[900],
+                                                    color: Color(0xFF1E293B),
                                                   ),
                                                 ),
                                                 if (specialty.isNotEmpty) ...[
@@ -422,20 +460,19 @@ class _CategoryProvidersPageState extends State<CategoryProvidersPage> {
                                                         vertical: 4,
                                                       ),
                                                       decoration: BoxDecoration(
-                                                        color:
-                                                            Colors.blue[50],
+                                                        color: const Color(0xFF667EEA)
+                                                            .withValues(alpha: 0.1),
                                                         borderRadius:
                                                             BorderRadius
                                                                 .circular(8),
                                                       ),
                                                       child: Text(
                                                         '${services.length} service${services.length == 1 ? '' : 's'}',
-                                                        style: TextStyle(
+                                                        style: const TextStyle(
                                                           fontSize: 12,
                                                           fontWeight:
                                                               FontWeight.w600,
-                                                          color:
-                                                              Colors.blue[700],
+                                                          color: Color(0xFF667EEA),
                                                         ),
                                                       ),
                                                     ),
@@ -448,14 +485,15 @@ class _CategoryProvidersPageState extends State<CategoryProvidersPage> {
                                             width: 40,
                                             height: 40,
                                             decoration: BoxDecoration(
-                                              color: Colors.blue[50],
+                                              color: const Color(0xFF667EEA)
+                                                  .withValues(alpha: 0.1),
                                               borderRadius:
                                                   BorderRadius.circular(12),
                                             ),
-                                            child: Icon(
+                                            child: const Icon(
                                               Icons.arrow_forward_ios_rounded,
                                               size: 16,
-                                              color: Colors.blue[600],
+                                              color: Color(0xFF667EEA),
                                             ),
                                           ),
                                         ],
@@ -469,9 +507,9 @@ class _CategoryProvidersPageState extends State<CategoryProvidersPage> {
                                         decoration: BoxDecoration(
                                           gradient: LinearGradient(
                                             colors: [
+                                              Colors.transparent,
                                               Colors.grey[300]!,
-                                              Colors.grey[400]!,
-                                              Colors.grey[300]!,
+                                              Colors.transparent,
                                             ],
                                           ),
                                         ),
@@ -493,22 +531,24 @@ class _CategoryProvidersPageState extends State<CategoryProvidersPage> {
                                             decoration: BoxDecoration(
                                               gradient: LinearGradient(
                                                 colors: [
-                                                  Colors.purple[50]!,
-                                                  Colors.blue[50]!,
+                                                  const Color(0xFF667EEA)
+                                                      .withValues(alpha: 0.1),
+                                                  const Color(0xFF764BA2)
+                                                      .withValues(alpha: 0.1),
                                                 ],
                                               ),
                                               borderRadius:
                                                   BorderRadius.circular(12),
                                               border: Border.all(
-                                                color: Colors.purple
-                                                    .withOpacity(0.2),
+                                                color: const Color(0xFF667EEA)
+                                                    .withValues(alpha: 0.2),
                                               ),
                                             ),
                                             child: Text(
                                               '${service['service_name']} • ${service['price']} TND',
-                                              style: TextStyle(
+                                              style: const TextStyle(
                                                 fontSize: 12,
-                                                color: Colors.purple[700],
+                                                color: Color(0xFF667EEA),
                                                 fontWeight: FontWeight.w600,
                                               ),
                                             ),

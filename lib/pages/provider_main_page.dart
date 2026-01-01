@@ -46,79 +46,64 @@ class _ProviderMainPageState extends State<ProviderMainPage> {
             )
           : _getPage(_currentIndex),
       bottomNavigationBar: Container(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 25),
+        padding: const EdgeInsets.fromLTRB(40, 0, 40, 25),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(30),
+          borderRadius: BorderRadius.circular(25),
           child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
             child: Container(
-              height: 75,
+              height: 65,
               decoration: BoxDecoration(
-                gradient: LinearGradient(
+                gradient: const LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    Colors.white.withOpacity(0.85),
-                    Colors.white.withOpacity(0.75),
+                    Color(0xFF0D9488),
+                    Color(0xFF14B8A6),
                   ],
                 ),
-                borderRadius: BorderRadius.circular(30),
-                border: Border.all(
-                  color: Colors.white.withOpacity(0.5),
-                  width: 1.5,
-                ),
+                borderRadius: BorderRadius.circular(25),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.08),
+                    color: const Color(0xFF0D9488).withOpacity(0.35),
                     blurRadius: 30,
                     spreadRadius: 0,
                     offset: const Offset(0, 10),
                   ),
-                  BoxShadow(
-                    color: Colors.green.withOpacity(0.05),
-                    blurRadius: 20,
-                    spreadRadius: 5,
-                    offset: const Offset(0, 5),
-                  ),
                 ],
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: List.generate(4, (index) {
-                  final isSelected = _currentIndex == index;
-                  return GestureDetector(
-                    onTap: () {
-                      if (index == _currentIndex) return;
-                      HapticFeedback.selectionClick();
-                      setState(() => _currentIndex = index);
-                    },
-                    behavior: HitTestBehavior.opaque,
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 300),
-                      curve: Curves.easeOutCubic,
-                      padding: EdgeInsets.symmetric(
-                        horizontal: isSelected ? 18 : 12,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        gradient: isSelected
-                            ? LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: [
-                                  Colors.green.shade400,
-                                  Colors.teal.shade600,
-                                ],
-                              )
-                            : null,
-                        borderRadius: BorderRadius.circular(20),
-                        boxShadow: isSelected
-                            ? [
-                                BoxShadow(
-                                  color: Colors.green.withOpacity(0.35),
-                                  blurRadius: 15,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 60),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: List.generate(4, (index) {
+                    final isSelected = _currentIndex == index;
+                    return GestureDetector(
+                      onTap: () {
+                        if (index == _currentIndex) return;
+                        HapticFeedback.selectionClick();
+                        setState(() => _currentIndex = index);
+                      },
+                      behavior: HitTestBehavior.opaque,
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeOutCubic,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: isSelected ? 14 : 8,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? Colors.white
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: isSelected
+                              ? [
+                                  BoxShadow(
+                                  color: Colors.black.withOpacity(0.1),
+                                  blurRadius: 10,
                                   spreadRadius: 0,
-                                  offset: const Offset(0, 5),
+                                  offset: const Offset(0, 3),
                                 ),
                               ]
                             : null,
@@ -129,8 +114,8 @@ class _ProviderMainPageState extends State<ProviderMainPage> {
                           Icon(
                             isSelected ? _icons[index] : _outlinedIcons[index],
                             color: isSelected
-                                ? Colors.white
-                                : Colors.grey.shade500,
+                                ? const Color(0xFF0D9488)
+                                : Colors.white.withOpacity(0.7),
                             size: 24,
                           ),
                           if (isSelected) ...[
@@ -138,7 +123,7 @@ class _ProviderMainPageState extends State<ProviderMainPage> {
                             Text(
                               _labels[index],
                               style: const TextStyle(
-                                color: Colors.white,
+                                color: Color(0xFF0D9488),
                                 fontWeight: FontWeight.w700,
                                 fontSize: 13,
                                 letterSpacing: 0.3,
@@ -149,7 +134,8 @@ class _ProviderMainPageState extends State<ProviderMainPage> {
                       ),
                     ),
                   );
-                }),
+                  }),
+                ),
               ),
             ),
           ),

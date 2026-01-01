@@ -21,7 +21,7 @@ class _AccountPageState extends State<AccountPage> {
 
     if (user == null) {
       return Scaffold(
-        backgroundColor: const Color(0xFFF5F5F7),
+        backgroundColor: const Color(0xFFF8F9FA),
         body: CustomScrollView(
           slivers: [
             SliverAppBar(
@@ -34,15 +34,14 @@ class _AccountPageState extends State<AccountPage> {
               flexibleSpace: FlexibleSpaceBar(
                 background: Container(
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
+                    gradient: const LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: [
-                        Colors.blue[900]!,
-                        Colors.blue[700]!,
-                        Colors.blue[500]!,
+                        Color(0xFF667EEA),
+                        Color(0xFF764BA2),
+                        Color(0xFFF093FB),
                       ],
-                      stops: const [0.0, 0.5, 1.0],
                     ),
                     borderRadius: const BorderRadius.only(
                       bottomLeft: Radius.circular(28),
@@ -50,7 +49,7 @@ class _AccountPageState extends State<AccountPage> {
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.blue.withOpacity(0.3),
+                        color: const Color(0xFF667EEA).withOpacity(0.3),
                         blurRadius: 16,
                         spreadRadius: 2,
                         offset: const Offset(0, 8),
@@ -118,74 +117,93 @@ class _AccountPageState extends State<AccountPage> {
                 flexibleSpace: FlexibleSpaceBar(
                   background: Container(
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(
+                      gradient: const LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                         colors: [
-                          Colors.blue[900]!,
-                          Colors.blue[700]!,
-                          Colors.blue[500]!,
+                          Color(0xFF667EEA),
+                          Color(0xFF764BA2),
+                          Color(0xFFF093FB),
                         ],
-                        stops: const [0.0, 0.5, 1.0],
                       ),
                       borderRadius: const BorderRadius.only(
-                        bottomLeft: Radius.circular(28),
-                        bottomRight: Radius.circular(28),
+                        bottomLeft: Radius.circular(32),
+                        bottomRight: Radius.circular(32),
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.blue.withOpacity(0.3),
-                          blurRadius: 16,
+                          color: const Color(0xFF667EEA).withOpacity(0.4),
+                          blurRadius: 20,
                           spreadRadius: 2,
-                          offset: const Offset(0, 8),
+                          offset: const Offset(0, 10),
                         ),
                       ],
                     ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        // Profile Avatar
-                        Container(
-                          padding: const EdgeInsets.all(4),
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                                color: Colors.white.withOpacity(0.5), width: 3),
-                          ),
-                          child: CircleAvatar(
-                            radius: 45,
-                            backgroundColor: Colors.white,
-                            child: Text(
-                              fullName.isNotEmpty
-                                  ? fullName[0].toUpperCase()
-                                  : 'C',
-                              style: TextStyle(
-                                fontSize: 36,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.blue[700],
+                    child: SafeArea(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          // Profile Avatar
+                          Container(
+                            padding: const EdgeInsets.all(3),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: Colors.white.withOpacity(0.5),
+                                width: 3,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.2),
+                                  blurRadius: 15,
+                                  spreadRadius: 2,
+                                ),
+                              ],
+                            ),
+                            child: CircleAvatar(
+                              radius: 40,
+                              backgroundColor: Colors.white,
+                              child: Text(
+                                fullName.isNotEmpty
+                                    ? fullName[0].toUpperCase()
+                                    : 'C',
+                                style: const TextStyle(
+                                  fontSize: 32,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF667EEA),
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          fullName,
-                          style: const TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                          const SizedBox(height: 12),
+                          Text(
+                            fullName,
+                            style: const TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          email,
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: Colors.white.withOpacity(0.8),
+                          const SizedBox(height: 4),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withOpacity(0.15),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              email,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Colors.white.withOpacity(0.9),
+                              ),
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 20),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -240,12 +258,16 @@ class _AccountPageState extends State<AccountPage> {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: const Color(0xFF667EEA).withOpacity(0.2),
+          width: 1.5,
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
-            spreadRadius: 1,
-            blurRadius: 10,
+            color: const Color(0xFF667EEA).withOpacity(0.08),
+            spreadRadius: 0,
+            blurRadius: 20,
             offset: const Offset(0, 4),
           ),
         ],
@@ -256,28 +278,45 @@ class _AccountPageState extends State<AccountPage> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.blue.withOpacity(0.1),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  const Color(0xFF667EEA).withOpacity(0.1),
+                  const Color(0xFF764BA2).withOpacity(0.05),
+                ],
+              ),
               borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(16),
-                topRight: Radius.circular(16),
+                topLeft: Radius.circular(19),
+                topRight: Radius.circular(19),
               ),
             ),
             child: Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.all(8),
+                  padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: Colors.blue.withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(10),
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF667EEA), Color(0xFF764BA2)],
+                    ),
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF667EEA).withOpacity(0.3),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
                   ),
-                  child: Icon(Icons.person, color: Colors.blue[700], size: 20),
+                  child: const Icon(Icons.person, color: Colors.white, size: 20),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 14),
                 const Text(
                   'Personal Information',
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
+                    color: Color(0xFF2D3142),
                   ),
                 ),
               ],
@@ -286,53 +325,76 @@ class _AccountPageState extends State<AccountPage> {
           // Name - Editable
           ListTile(
             leading: Container(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Colors.indigo.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(8),
+                color: const Color(0xFF667EEA).withOpacity(0.1),
+                borderRadius: BorderRadius.circular(10),
               ),
-              child: const Icon(Icons.badge, color: Colors.indigo, size: 20),
+              child: const Icon(Icons.badge, color: Color(0xFF667EEA), size: 20),
             ),
             title: const Text('Name',
-                style: TextStyle(fontWeight: FontWeight.w500)),
-            subtitle: Text(fullName.isEmpty ? 'Not provided' : fullName),
-            trailing: IconButton(
-              icon: Icon(Icons.edit, size: 20, color: Colors.blue[700]),
-              onPressed: () => _editName(uid, fullName),
+                style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF2D3142))),
+            subtitle: Text(
+              fullName.isEmpty ? 'Not provided' : fullName,
+              style: TextStyle(color: Colors.grey[600]),
+            ),
+            trailing: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: const Color(0xFF667EEA).withOpacity(0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: InkWell(
+                onTap: () => _editName(uid, fullName),
+                child: const Icon(Icons.edit, size: 18, color: Color(0xFF667EEA)),
+              ),
             ),
           ),
-          Divider(height: 1, indent: 70, color: Colors.grey.withOpacity(0.2)),
+          Divider(height: 1, indent: 70, endIndent: 20, color: Colors.grey.withOpacity(0.15)),
           // Email - Read only
           ListTile(
             leading: Container(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Colors.purple.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(8),
+                color: const Color(0xFF764BA2).withOpacity(0.1),
+                borderRadius: BorderRadius.circular(10),
               ),
-              child: const Icon(Icons.email, color: Colors.purple, size: 20),
+              child: const Icon(Icons.email, color: Color(0xFF764BA2), size: 20),
             ),
             title: const Text('Email',
-                style: TextStyle(fontWeight: FontWeight.w500)),
-            subtitle: Text(email.isEmpty ? 'Not provided' : email),
+                style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF2D3142))),
+            subtitle: Text(
+              email.isEmpty ? 'Not provided' : email,
+              style: TextStyle(color: Colors.grey[600]),
+            ),
           ),
-          Divider(height: 1, indent: 70, color: Colors.grey.withOpacity(0.2)),
+          Divider(height: 1, indent: 70, endIndent: 20, color: Colors.grey.withOpacity(0.15)),
           // Phone - Editable
           ListTile(
             leading: Container(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Colors.green.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(8),
+                color: const Color(0xFFF093FB).withOpacity(0.15),
+                borderRadius: BorderRadius.circular(10),
               ),
-              child: const Icon(Icons.phone, color: Colors.green, size: 20),
+              child: const Icon(Icons.phone, color: Color(0xFFE040FB), size: 20),
             ),
             title: const Text('Phone Number',
-                style: TextStyle(fontWeight: FontWeight.w500)),
-            subtitle: Text(phone.isEmpty ? 'Not provided' : phone),
-            trailing: IconButton(
-              icon: Icon(Icons.edit, size: 20, color: Colors.blue[700]),
-              onPressed: () => _editPhone(uid, phone),
+                style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF2D3142))),
+            subtitle: Text(
+              phone.isEmpty ? 'Not provided' : phone,
+              style: TextStyle(color: Colors.grey[600]),
+            ),
+            trailing: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: const Color(0xFF667EEA).withOpacity(0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: InkWell(
+                onTap: () => _editPhone(uid, phone),
+                child: const Icon(Icons.edit, size: 18, color: Color(0xFF667EEA)),
+              ),
             ),
           ),
           const SizedBox(height: 8),
@@ -345,12 +407,16 @@ class _AccountPageState extends State<AccountPage> {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: const Color(0xFF764BA2).withOpacity(0.2),
+          width: 1.5,
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
-            spreadRadius: 1,
-            blurRadius: 10,
+            color: const Color(0xFF764BA2).withOpacity(0.08),
+            spreadRadius: 0,
+            blurRadius: 20,
             offset: const Offset(0, 4),
           ),
         ],
@@ -361,29 +427,45 @@ class _AccountPageState extends State<AccountPage> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.orange.withOpacity(0.1),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  const Color(0xFF764BA2).withOpacity(0.1),
+                  const Color(0xFFF093FB).withOpacity(0.05),
+                ],
+              ),
               borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(16),
-                topRight: Radius.circular(16),
+                topLeft: Radius.circular(19),
+                topRight: Radius.circular(19),
               ),
             ),
             child: Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.all(8),
+                  padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: Colors.orange.withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(10),
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF764BA2), Color(0xFFF093FB)],
+                    ),
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF764BA2).withOpacity(0.3),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
                   ),
-                  child:
-                      Icon(Icons.settings, color: Colors.orange[700], size: 20),
+                  child: const Icon(Icons.settings, color: Colors.white, size: 20),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 14),
                 const Text(
                   'Settings',
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
+                    color: Color(0xFF2D3142),
                   ),
                 ),
               ],
@@ -392,19 +474,19 @@ class _AccountPageState extends State<AccountPage> {
           // Push Notifications
           SwitchListTile(
             secondary: Container(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Colors.purple.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(8),
+                color: const Color(0xFF667EEA).withOpacity(0.1),
+                borderRadius: BorderRadius.circular(10),
               ),
               child: const Icon(Icons.notifications,
-                  color: Colors.purple, size: 20),
+                  color: Color(0xFF667EEA), size: 20),
             ),
             title: const Text('Push Notifications',
-                style: TextStyle(fontWeight: FontWeight.w500)),
-            subtitle: const Text('Receive booking updates'),
+                style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF2D3142))),
+            subtitle: Text('Receive booking updates', style: TextStyle(color: Colors.grey[600])),
             value: _pushNotifications,
-            activeColor: Colors.blue[700],
+            activeColor: const Color(0xFF667EEA),
             onChanged: (value) async {
               setState(() {
                 _pushNotifications = value;
@@ -420,36 +502,46 @@ class _AccountPageState extends State<AccountPage> {
                           ? 'Notifications enabled'
                           : 'Notifications disabled',
                     ),
-                    backgroundColor: Colors.blue[700],
+                    backgroundColor: const Color(0xFF667EEA),
+                    behavior: SnackBarBehavior.floating,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                 );
               }
             },
           ),
-          Divider(height: 1, indent: 70, color: Colors.grey.withOpacity(0.2)),
+          Divider(height: 1, indent: 70, endIndent: 20, color: Colors.grey.withOpacity(0.15)),
           // Language
           ListTile(
             leading: Container(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Colors.indigo.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(8),
+                color: const Color(0xFF764BA2).withOpacity(0.1),
+                borderRadius: BorderRadius.circular(10),
               ),
-              child: const Icon(Icons.language, color: Colors.indigo, size: 20),
+              child: const Icon(Icons.language, color: Color(0xFF764BA2), size: 20),
             ),
             title: const Text('Language',
-                style: TextStyle(fontWeight: FontWeight.w500)),
-            subtitle: Text(_selectedLanguage == 'eng' ? 'English' : 'Français'),
+                style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF2D3142))),
+            subtitle: Text(
+              _selectedLanguage == 'eng' ? 'English' : 'Français',
+              style: TextStyle(color: Colors.grey[600]),
+            ),
             trailing: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               decoration: BoxDecoration(
-                color: Colors.blue.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(20),
+                color: const Color(0xFF667EEA).withOpacity(0.1),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: const Color(0xFF667EEA).withOpacity(0.2),
+                ),
               ),
               child: DropdownButton<String>(
                 value: _selectedLanguage,
                 underline: const SizedBox(),
-                icon: Icon(Icons.keyboard_arrow_down, color: Colors.blue[700]),
+                icon: const Icon(Icons.keyboard_arrow_down, color: Color(0xFF667EEA)),
                 items: const [
                   DropdownMenuItem(value: 'eng', child: Text('English')),
                   DropdownMenuItem(value: 'fr', child: Text('Français')),
@@ -465,8 +557,12 @@ class _AccountPageState extends State<AccountPage> {
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text('Language updated'),
-                          backgroundColor: Colors.blue[700],
+                          content: const Text('Language updated'),
+                          backgroundColor: const Color(0xFF667EEA),
+                          behavior: SnackBarBehavior.floating,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
                       );
                     }
@@ -491,12 +587,16 @@ class _AccountPageState extends State<AccountPage> {
         return Container(
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: const Color(0xFFF093FB).withOpacity(0.3),
+              width: 1.5,
+            ),
             boxShadow: [
               BoxShadow(
-                color: Colors.grey.withOpacity(0.1),
-                spreadRadius: 1,
-                blurRadius: 10,
+                color: const Color(0xFFF093FB).withOpacity(0.08),
+                spreadRadius: 0,
+                blurRadius: 20,
                 offset: const Offset(0, 4),
               ),
             ],
@@ -507,43 +607,62 @@ class _AccountPageState extends State<AccountPage> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.red.withOpacity(0.1),
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      const Color(0xFFF093FB).withOpacity(0.15),
+                      const Color(0xFFEC407A).withOpacity(0.05),
+                    ],
+                  ),
                   borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(16),
-                    topRight: Radius.circular(16),
+                    topLeft: const Radius.circular(19),
+                    topRight: const Radius.circular(19),
                     bottomLeft:
-                        favorites.isEmpty ? Radius.circular(16) : Radius.zero,
+                        favorites.isEmpty ? const Radius.circular(19) : Radius.zero,
                     bottomRight:
-                        favorites.isEmpty ? Radius.circular(16) : Radius.zero,
+                        favorites.isEmpty ? const Radius.circular(19) : Radius.zero,
                   ),
                 ),
                 child: Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(8),
+                      padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: Colors.red.withOpacity(0.2),
-                        borderRadius: BorderRadius.circular(10),
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFFF093FB), Color(0xFFEC407A)],
+                        ),
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFFF093FB).withOpacity(0.3),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
                       ),
-                      child: Icon(Icons.favorite,
-                          color: Colors.red[700], size: 20),
+                      child: const Icon(Icons.favorite,
+                          color: Colors.white, size: 20),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: 14),
                     const Text(
                       'Favorite Providers',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
+                        color: Color(0xFF2D3142),
                       ),
                     ),
                     const Spacer(),
                     if (favorites.isNotEmpty)
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 4),
+                            horizontal: 12, vertical: 5),
                         decoration: BoxDecoration(
-                          color: Colors.red[700],
-                          borderRadius: BorderRadius.circular(12),
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFFF093FB), Color(0xFFEC407A)],
+                          ),
+                          borderRadius: BorderRadius.circular(14),
                         ),
                         child: Text(
                           '${favorites.length}',
@@ -562,8 +681,15 @@ class _AccountPageState extends State<AccountPage> {
                   padding: const EdgeInsets.all(24),
                   child: Column(
                     children: [
-                      Icon(Icons.favorite_border,
-                          size: 48, color: Colors.grey[400]),
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF093FB).withOpacity(0.1),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(Icons.favorite_border,
+                            size: 40, color: const Color(0xFFF093FB)),
+                      ),
                       const SizedBox(height: 12),
                       Text(
                         'No favorite providers yet',
@@ -593,7 +719,8 @@ class _AccountPageState extends State<AccountPage> {
                   separatorBuilder: (context, index) => Divider(
                     height: 1,
                     indent: 70,
-                    color: Colors.grey.withOpacity(0.2),
+                    endIndent: 20,
+                    color: Colors.grey.withOpacity(0.15),
                   ),
                   itemBuilder: (context, index) {
                     return FutureBuilder<DocumentSnapshot>(
@@ -605,7 +732,7 @@ class _AccountPageState extends State<AccountPage> {
                         if (!providerSnapshot.hasData) {
                           return const ListTile(
                             leading: CircleAvatar(
-                              backgroundColor: Colors.grey,
+                              backgroundColor: Color(0xFFF093FB),
                               child: Icon(Icons.person, color: Colors.white),
                             ),
                             title: Text('Loading...'),
@@ -623,55 +750,72 @@ class _AccountPageState extends State<AccountPage> {
 
                         return ListTile(
                           leading: Container(
-                            padding: const EdgeInsets.all(8),
+                            width: 44,
+                            height: 44,
                             decoration: BoxDecoration(
-                              color: Colors.blue.withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(8),
+                              gradient: const LinearGradient(
+                                colors: [Color(0xFF667EEA), Color(0xFF764BA2)],
+                              ),
+                              borderRadius: BorderRadius.circular(12),
                             ),
-                            child: Text(
-                              providerName.isNotEmpty
-                                  ? providerName[0].toUpperCase()
-                                  : 'P',
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.blue[700],
+                            child: Center(
+                              child: Text(
+                                providerName.isNotEmpty
+                                    ? providerName[0].toUpperCase()
+                                    : 'P',
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                ),
                               ),
                             ),
                           ),
                           title: Text(
                             providerName,
-                            style: const TextStyle(fontWeight: FontWeight.w500),
+                            style: const TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF2D3142)),
                           ),
                           subtitle: Row(
                             children: [
                               if (category.isNotEmpty) ...[
-                                Text(category),
+                                Text(category, style: TextStyle(color: Colors.grey[600])),
                                 const SizedBox(width: 8),
                               ],
                               const Icon(Icons.star,
-                                  size: 14, color: Colors.amber),
+                                  size: 14, color: Color(0xFFFFA726)),
                               const SizedBox(width: 2),
-                              Text(rating.toStringAsFixed(1)),
+                              Text(rating.toStringAsFixed(1), style: TextStyle(color: Colors.grey[600])),
                             ],
                           ),
-                          trailing: IconButton(
-                            icon: Icon(Icons.favorite, color: Colors.red[500]),
-                            onPressed: () async {
-                              List<dynamic> updatedFavorites =
-                                  List.from(favorites);
-                              updatedFavorites.remove(favorites[index]);
-                              await _db.collection('clients').doc(uid).update({
-                                'favorite_providers': updatedFavorites,
-                              });
-                              if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text('Removed from favorites'),
-                                  ),
-                                );
-                              }
-                            },
+                          trailing: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF093FB).withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: InkWell(
+                              onTap: () async {
+                                List<dynamic> updatedFavorites =
+                                    List.from(favorites);
+                                updatedFavorites.remove(favorites[index]);
+                                await _db.collection('clients').doc(uid).update({
+                                  'favorite_providers': updatedFavorites,
+                                });
+                                if (context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: const Text('Removed from favorites'),
+                                      backgroundColor: const Color(0xFF667EEA),
+                                      behavior: SnackBarBehavior.floating,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                    ),
+                                  );
+                                }
+                              },
+                              child: const Icon(Icons.favorite, color: Color(0xFFF093FB), size: 20),
+                            ),
                           ),
                         );
                       },
@@ -690,12 +834,16 @@ class _AccountPageState extends State<AccountPage> {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: const Color(0xFF667EEA).withOpacity(0.15),
+          width: 1.5,
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
-            spreadRadius: 1,
-            blurRadius: 10,
+            color: const Color(0xFF667EEA).withOpacity(0.06),
+            spreadRadius: 0,
+            blurRadius: 20,
             offset: const Offset(0, 4),
           ),
         ],
@@ -706,28 +854,45 @@ class _AccountPageState extends State<AccountPage> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.teal.withOpacity(0.1),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  const Color(0xFF667EEA).withOpacity(0.08),
+                  const Color(0xFF764BA2).withOpacity(0.04),
+                ],
+              ),
               borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(16),
-                topRight: Radius.circular(16),
+                topLeft: Radius.circular(19),
+                topRight: Radius.circular(19),
               ),
             ),
             child: Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.all(8),
+                  padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: Colors.teal.withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(10),
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF667EEA), Color(0xFF764BA2)],
+                    ),
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF667EEA).withOpacity(0.3),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
                   ),
-                  child: Icon(Icons.help, color: Colors.teal[700], size: 20),
+                  child: const Icon(Icons.help, color: Colors.white, size: 20),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 14),
                 const Text(
                   'Help & Support',
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
+                    color: Color(0xFF2D3142),
                   ),
                 ),
               ],
@@ -736,71 +901,99 @@ class _AccountPageState extends State<AccountPage> {
           // FAQ
           ListTile(
             leading: Container(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Colors.blue.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(8),
+                color: const Color(0xFF667EEA).withOpacity(0.1),
+                borderRadius: BorderRadius.circular(10),
               ),
               child:
-                  const Icon(Icons.help_outline, color: Colors.blue, size: 20),
+                  const Icon(Icons.help_outline, color: Color(0xFF667EEA), size: 20),
             ),
             title: const Text('FAQ',
-                style: TextStyle(fontWeight: FontWeight.w500)),
-            subtitle: const Text('Frequently asked questions'),
-            trailing: const Icon(Icons.chevron_right, color: Colors.grey),
+                style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF2D3142))),
+            subtitle: Text('Frequently asked questions', style: TextStyle(color: Colors.grey[600])),
+            trailing: Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: const Color(0xFF667EEA).withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(Icons.chevron_right, color: Color(0xFF667EEA), size: 20),
+            ),
             onTap: () => _showFAQ(),
           ),
-          Divider(height: 1, indent: 70, color: Colors.grey.withOpacity(0.2)),
+          Divider(height: 1, indent: 70, endIndent: 20, color: Colors.grey.withOpacity(0.15)),
           // Contact Support
           ListTile(
             leading: Container(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Colors.green.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(8),
+                color: const Color(0xFF764BA2).withOpacity(0.1),
+                borderRadius: BorderRadius.circular(10),
               ),
               child: const Icon(Icons.support_agent,
-                  color: Colors.green, size: 20),
+                  color: Color(0xFF764BA2), size: 20),
             ),
             title: const Text('Contact Support',
-                style: TextStyle(fontWeight: FontWeight.w500)),
-            subtitle: const Text('Get help from our team'),
-            trailing: const Icon(Icons.chevron_right, color: Colors.grey),
+                style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF2D3142))),
+            subtitle: Text('Get help from our team', style: TextStyle(color: Colors.grey[600])),
+            trailing: Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: const Color(0xFF667EEA).withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(Icons.chevron_right, color: Color(0xFF667EEA), size: 20),
+            ),
             onTap: () => _showContactSupport(),
           ),
-          Divider(height: 1, indent: 70, color: Colors.grey.withOpacity(0.2)),
+          Divider(height: 1, indent: 70, endIndent: 20, color: Colors.grey.withOpacity(0.15)),
           // Privacy Policy
           ListTile(
             leading: Container(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Colors.purple.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(8),
+                color: const Color(0xFFF093FB).withOpacity(0.12),
+                borderRadius: BorderRadius.circular(10),
               ),
               child:
-                  const Icon(Icons.privacy_tip, color: Colors.purple, size: 20),
+                  const Icon(Icons.privacy_tip, color: Color(0xFFF093FB), size: 20),
             ),
             title: const Text('Privacy Policy',
-                style: TextStyle(fontWeight: FontWeight.w500)),
-            subtitle: const Text('Learn about our privacy practices'),
-            trailing: const Icon(Icons.chevron_right, color: Colors.grey),
+                style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF2D3142))),
+            subtitle: Text('Learn about our privacy practices', style: TextStyle(color: Colors.grey[600])),
+            trailing: Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: const Color(0xFF667EEA).withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(Icons.chevron_right, color: Color(0xFF667EEA), size: 20),
+            ),
             onTap: () => _showPrivacyPolicy(),
           ),
-          Divider(height: 1, indent: 70, color: Colors.grey.withOpacity(0.2)),
+          Divider(height: 1, indent: 70, endIndent: 20, color: Colors.grey.withOpacity(0.15)),
           // Terms of Service
           ListTile(
             leading: Container(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Colors.orange.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(8),
+                color: const Color(0xFF667EEA).withOpacity(0.1),
+                borderRadius: BorderRadius.circular(10),
               ),
-              child: const Icon(Icons.article, color: Colors.orange, size: 20),
+              child: const Icon(Icons.article, color: Color(0xFF667EEA), size: 20),
             ),
             title: const Text('Terms of Service',
-                style: TextStyle(fontWeight: FontWeight.w500)),
-            subtitle: const Text('Read our terms and conditions'),
-            trailing: const Icon(Icons.chevron_right, color: Colors.grey),
+                style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF2D3142))),
+            subtitle: Text('Read our terms and conditions', style: TextStyle(color: Colors.grey[600])),
+            trailing: Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: const Color(0xFF667EEA).withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(Icons.chevron_right, color: Color(0xFF667EEA), size: 20),
+            ),
             onTap: () => _showTermsOfService(),
           ),
           const SizedBox(height: 8),
@@ -812,43 +1005,75 @@ class _AccountPageState extends State<AccountPage> {
   Widget _buildLogoutButton() {
     return Container(
       width: double.infinity,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFFE53935).withOpacity(0.3),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
       child: ElevatedButton.icon(
         onPressed: () async {
           final confirm = await showDialog<bool>(
             context: context,
             builder: (context) => AlertDialog(
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16)),
+                  borderRadius: BorderRadius.circular(20)),
               title: Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(8),
+                    padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: Colors.red.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(10),
+                      color: const Color(0xFFE53935).withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Icon(Icons.logout, color: Colors.red, size: 20),
+                    child: const Icon(Icons.logout, color: Color(0xFFE53935), size: 22),
                   ),
-                  const SizedBox(width: 12),
-                  const Text('Logout'),
+                  const SizedBox(width: 14),
+                  const Text(
+                    'Logout',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF2D3142),
+                    ),
+                  ),
                 ],
               ),
-              content: const Text('Are you sure you want to logout?'),
+              content: Text(
+                'Are you sure you want to logout?',
+                style: TextStyle(color: Colors.grey[600]),
+              ),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context, false),
                   child:
-                      Text('Cancel', style: TextStyle(color: Colors.grey[600])),
+                      Text('Cancel', style: TextStyle(color: Colors.grey[600], fontWeight: FontWeight.w500)),
                 ),
-                ElevatedButton(
-                  onPressed: () => Navigator.pop(context, true),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.red,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10)),
+                Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFFE53935).withOpacity(0.3),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
                   ),
-                  child: const Text('Logout'),
+                  child: ElevatedButton(
+                    onPressed: () => Navigator.pop(context, true),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFFE53935),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12)),
+                    ),
+                    child: const Text('Logout', style: TextStyle(fontWeight: FontWeight.w600)),
+                  ),
                 ),
               ],
             ),
@@ -859,8 +1084,17 @@ class _AccountPageState extends State<AccountPage> {
             showDialog(
               context: context,
               barrierDismissible: false,
-              builder: (context) => const Center(
-                child: CircularProgressIndicator(),
+              builder: (context) => Center(
+                child: Container(
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: const CircularProgressIndicator(
+                    color: Color(0xFF667EEA),
+                  ),
+                ),
               ),
             );
 
@@ -875,17 +1109,17 @@ class _AccountPageState extends State<AccountPage> {
             }
           }
         },
-        icon: const Icon(Icons.logout),
+        icon: const Icon(Icons.logout_rounded),
         label: const Text('Logout',
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
         style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.red,
+          backgroundColor: const Color(0xFFE53935),
           foregroundColor: Colors.white,
-          minimumSize: const Size(double.infinity, 54),
+          minimumSize: const Size(double.infinity, 56),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(18),
           ),
-          elevation: 2,
+          elevation: 0,
         ),
       ),
     );
@@ -898,43 +1132,87 @@ class _AccountPageState extends State<AccountPage> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Edit Name'),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF667EEA), Color(0xFF764BA2)],
+                ),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(Icons.person, color: Colors.white, size: 20),
+            ),
+            const SizedBox(width: 12),
+            const Text(
+              'Edit Name',
+              style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF2D3142)),
+            ),
+          ],
+        ),
         content: TextField(
           controller: controller,
           decoration: InputDecoration(
             labelText: 'Full Name',
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-            prefixIcon: const Icon(Icons.person),
+            labelStyle: TextStyle(color: Colors.grey[600]),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: const BorderSide(color: Color(0xFF667EEA), width: 2),
+            ),
+            prefixIcon: const Icon(Icons.person, color: Color(0xFF667EEA)),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text('Cancel', style: TextStyle(color: Colors.grey[600])),
+            child: Text('Cancel', style: TextStyle(color: Colors.grey[600], fontWeight: FontWeight.w500)),
           ),
-          ElevatedButton(
-            onPressed: () async {
-              await _db.collection('clients').doc(uid).update({
-                'full_name': controller.text,
-              });
-              if (context.mounted) {
-                Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: const Text('Name updated successfully'),
-                    backgroundColor: Colors.blue[700],
-                  ),
-                );
-              }
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.blue[700],
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10)),
+          Container(
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF667EEA), Color(0xFF764BA2)],
+              ),
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF667EEA).withOpacity(0.3),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
             ),
-            child: const Text('Save'),
+            child: ElevatedButton(
+              onPressed: () async {
+                await _db.collection('clients').doc(uid).update({
+                  'full_name': controller.text,
+                });
+                if (context.mounted) {
+                  Navigator.pop(context);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: const Text('Name updated successfully'),
+                      backgroundColor: const Color(0xFF667EEA),
+                      behavior: SnackBarBehavior.floating,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  );
+                }
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.transparent,
+                foregroundColor: Colors.white,
+                shadowColor: Colors.transparent,
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
+              ),
+              child: const Text('Save', style: TextStyle(fontWeight: FontWeight.w600)),
+            ),
           ),
         ],
       ),
@@ -947,44 +1225,88 @@ class _AccountPageState extends State<AccountPage> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Edit Phone Number'),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF667EEA), Color(0xFF764BA2)],
+                ),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(Icons.phone, color: Colors.white, size: 20),
+            ),
+            const SizedBox(width: 12),
+            const Text(
+              'Edit Phone Number',
+              style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF2D3142)),
+            ),
+          ],
+        ),
         content: TextField(
           controller: controller,
           keyboardType: TextInputType.phone,
           decoration: InputDecoration(
             labelText: 'Phone Number',
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-            prefixIcon: const Icon(Icons.phone),
+            labelStyle: TextStyle(color: Colors.grey[600]),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: const BorderSide(color: Color(0xFF667EEA), width: 2),
+            ),
+            prefixIcon: const Icon(Icons.phone, color: Color(0xFF667EEA)),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text('Cancel', style: TextStyle(color: Colors.grey[600])),
+            child: Text('Cancel', style: TextStyle(color: Colors.grey[600], fontWeight: FontWeight.w500)),
           ),
-          ElevatedButton(
-            onPressed: () async {
-              await _db.collection('clients').doc(uid).update({
-                'phone': controller.text,
-              });
-              if (context.mounted) {
-                Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: const Text('Phone number updated successfully'),
-                    backgroundColor: Colors.blue[700],
-                  ),
-                );
-              }
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.blue[700],
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10)),
+          Container(
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF667EEA), Color(0xFF764BA2)],
+              ),
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF667EEA).withOpacity(0.3),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
             ),
-            child: const Text('Save'),
+            child: ElevatedButton(
+              onPressed: () async {
+                await _db.collection('clients').doc(uid).update({
+                  'phone': controller.text,
+                });
+                if (context.mounted) {
+                  Navigator.pop(context);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: const Text('Phone number updated successfully'),
+                      backgroundColor: const Color(0xFF667EEA),
+                      behavior: SnackBarBehavior.floating,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  );
+                }
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.transparent,
+                foregroundColor: Colors.white,
+                shadowColor: Colors.transparent,
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
+              ),
+              child: const Text('Save', style: TextStyle(fontWeight: FontWeight.w600)),
+            ),
           ),
         ],
       ),
